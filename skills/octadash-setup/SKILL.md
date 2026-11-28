@@ -50,17 +50,21 @@ or change the plan.
 ## 3. Create the product and the sources
 
 **With the Octadash MCP server** (tools `create_product`, `create_source`,
-`source_setup`, `list_sources`): the user needs a token made in Octadash
-settings > API tokens with the **Setup with AI** preset (products and sources
-on write, the rest on read). The server lists only the tools the token allows:
-if `create_product` or `create_source` is missing, the token lacks write on
-products or sources. If no Octadash tool shows at all, tell the user to add the
-server and restart the assistant:
+`source_setup`, `list_sources`): the server connects with its address alone and
+the user signs in to approve it, choosing the **Setup with AI** preset
+(products and sources on write, the rest on read). The server lists only the
+tools the user approved: if `create_product` or `create_source` is missing, the
+connection lacks write on products or sources; ask the user to disconnect it in
+Octadash settings > AI apps and connect again with Setup with AI. If no Octadash
+tool shows at all, tell the user to add the server, then run `/mcp`, pick
+octadash and choose Authenticate (Octadash opens in the browser to approve):
 
 ```sh
-claude mcp add --transport http octadash https://OCTADASH_PANEL/api/mcp \
-  --header "Authorization: Bearer oct_..."
+claude mcp add --transport http octadash https://OCTADASH_PANEL/api/mcp
 ```
+
+No token is needed. Never ask the user to paste a token or put one in an
+address.
 
 Then:
 

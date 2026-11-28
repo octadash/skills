@@ -24,9 +24,10 @@ Claude Code, as a plugin:
 /plugin install octadash@octadash
 ```
 
-Then connect the Octadash MCP server with a token made in Octadash settings >
-API tokens with the **Setup with AI** preset, and ask the assistant to add
-Octadash to the project. Full guide:
+Then connect the Octadash MCP server with its address alone
+(`claude mcp add --transport http octadash https://YOUR_PANEL/api/mcp`), run
+`/mcp` > octadash > Authenticate, approve it in Octadash with the **Setup with
+AI** preset, and ask the assistant to add Octadash to the project. Full guide:
 [docs.octadash.com/use/install-with-ai](https://docs.octadash.com/use/install-with-ai).
 
 ## License
