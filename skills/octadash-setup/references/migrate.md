@@ -1,38 +1,62 @@
 # Coming from another tool
 
-Run Octadash next to the old tool first, then let the user remove the old one
-when the numbers match. Say in the pull request which calls were mapped and
-what has no equivalent.
+Octadash replaces the old tool, and the migration ends with it removed. Running
+both for a few days is optional, only when the user asks, and still ends with
+the removal. Say in the pull request which calls were mapped, what was
+removed and what had no equivalent.
 
 ## Sentry
 
 Octadash speaks the Sentry protocol. Change only the DSN to the source's DSN
 (`source_setup` returns it); keep the SDK, its options, integrations,
-`beforeSend`, tags and user context. To run both, send to both with a second
-client or a transport that duplicates events, or move one environment first
-(staging). Session replay, cron monitors, profiling and performance traces
-have no Octadash screen yet: leave their options as they are, they are kept
-but not shown.
+`beforeSend`, tags and user context. The old DSN goes away; running both (a
+second client, or one environment first) is optional and only when the user
+asks. Sentry cron monitors become Uptime heartbeats (`create_monitor` with
+kind `heartbeat`). Session replay, profiling and performance traces have no
+Octadash screen yet: leave their options as they are, they are kept but not
+shown.
 
 ## PostHog
 
-- Web SDK: `posthog.init('<source key>', { api_host: '<ingest>' })` keeps
-  `capture`, `identify` and `reset` working. To run both, keep PostHog and add
-  the Octadash page script instead.
-- Map each `posthog.capture('event', props)` to
-  `window.octadash.track('event', props)` with the same name;
-  `posthog.identify(id)` to `window.octadash.identify(id)`; `posthog.reset()`
-  to `window.octadash.reset()`.
-- Server SDKs: the newest posthog-node, posthog-python and others send to an
-  endpoint Octadash does not read. Use the Octadash events POST instead.
-- No equivalent yet: feature flags, experiments, session replay, surveys,
-  heatmaps, autocapture. List the ones the code uses; do not remove them.
+Map every use, then remove PostHog:
+
+- **Web**: replace `posthog.init` with the Octadash page script. Each
+  `posthog.capture('event', props)` becomes `window.octadash.track('event',
+  props)` with the same name; `posthog.identify(id)` becomes
+  `window.octadash.identify(id)`; `posthog.reset()` becomes
+  `window.octadash.reset()`. Page views need no call.
+- **Server events**: the Octadash events POST (`/o/v1/events`) or
+  `@octadash/node`, with the same names and `distinct_id`.
+- **AI events** (`$ai_generation`, `$ai_embedding`, from `@posthog/ai` or
+  `captureAi`): Octadash reads them. Prefer OpenTelemetry `gen_ai` spans (the
+  Vercel AI SDK's telemetry) and drop the wrapper; if the code depends on the
+  wrapper, point its posthog-node client at the ingest address with the source
+  key, so no PostHog account is involved.
+- **Errors** sent to PostHog error tracking: the Sentry SDK with the source's
+  DSN, as in step 4.
+- **Logs** sent to PostHog: the OpenTelemetry exporter of step 4.
+- **Funnels and key events** live in PostHog's project, not in the code. Read
+  them with the PostHog MCP server or API when it is connected (insights of
+  type funnel: name, steps in order, conversion window); otherwise ask the
+  user, or propose the obvious ones from the events (`signed_up` > first key
+  action > `checkout_completed`). Create each with `save_funnel` (2 to 8 steps,
+  1 to 90 days) and mark the key actions with `set_key_event`.
+- **Remove**: the PostHog packages, `init` and provider components, the
+  `/ingest` or `/relay` rewrites that proxy to PostHog, the
+  `POSTHOG_*`/`NEXT_PUBLIC_POSTHOG_*` variables in `.env.example` and the
+  deploy config, and the privacy-policy line about PostHog if the repository
+  has one (tell the user to update the published policy).
+- **No equivalent yet**, removed with the SDK and listed in the pull request:
+  session replay, feature flags, experiments, surveys, heatmaps, autocapture.
+  A flag the code reads becomes a constant or an environment variable with
+  today's value; ask the user for the value when the code does not show it.
 - Drop person properties that are personal data (`email`, `name`, `$set`
   with contact details) from the Octadash calls.
 
 ## Plausible
 
-- Replace the Plausible script with the Octadash page script (or keep both).
+- Replace the Plausible script with the Octadash page script and remove
+  Plausible's.
 - `plausible('Signup', { props: { plan: 'pro' } })` becomes
   `window.octadash.track('signed_up', { plan: 'pro' })`. Event names in
   `snake_case`.
@@ -43,5 +67,5 @@ but not shown.
 
 ## Google Analytics, Umami, others
 
-Add the Octadash page script next to them; map custom events to `track` the
-same way. Nothing to import.
+Replace their script with the Octadash page script and map custom events to
+`track` the same way, then remove them. Nothing to import.
