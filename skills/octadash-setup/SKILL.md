@@ -115,7 +115,19 @@ reviewed and reverted alone. For each app:
 - **Browser**: the Octadash page script, once, in the root layout or
   `index.html`. It sends page views, uncaught errors and `track` events by
   itself. Add `identify(user.id)` where the app knows the signed-in user (on
-  each page load) and `reset()` on logout.
+  each page load) and `reset()` on logout. Use the tag exactly as
+  `source_setup` gives it: its path differs per source, which already keeps
+  most ad blockers away.
+- **Own address against ad blockers (optional, only offer it)**: the script
+  and its data can travel on the product's own domain, so blockers keep
+  counting people who use one. Offer it in one line in the summary, with the
+  guide https://docs.octadash.com/send-data/ad-blockers; do it only when the
+  user says yes. Then either a rewrite in the app (Next.js `rewrites` of
+  `/m/:path*` to the ingest) or a subdomain the user points at the ingest,
+  `set_browser_address` with the address (it checks it loads), and
+  `source_setup` again for the tag with it. A domain the app already proxies
+  to PostHog (`e.example.com`, `/ingest`) is a good one to repoint at the
+  ingest instead of removing.
 - **Errors on the server**: the Sentry SDK of that language with the source's
   DSN (Octadash speaks the Sentry protocol), or `@octadash/node` for Node.js
   once it is on npm. Keep release and environment set.

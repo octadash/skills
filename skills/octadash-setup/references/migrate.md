@@ -42,7 +42,9 @@ Map every use, then remove PostHog:
   action > `checkout_completed`). Create each with `save_funnel` (2 to 8 steps,
   1 to 90 days) and mark the key actions with `set_key_event`.
 - **Remove**: the PostHog packages, `init` and provider components, the
-  `/ingest` or `/relay` rewrites that proxy to PostHog, the
+  `/ingest` or `/relay` rewrites that proxy to PostHog (or offer to repoint
+  them, or a subdomain like `e.example.com`, at the Octadash ingest as the
+  product's own address: see step 4), the
   `POSTHOG_*`/`NEXT_PUBLIC_POSTHOG_*` variables in `.env.example` and the
   deploy config, and the privacy-policy line about PostHog if the repository
   has one (tell the user to update the published policy).
