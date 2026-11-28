@@ -1,6 +1,6 @@
 ---
 name: octadash-setup
-description: Put Octadash (self-hosted monitoring for uptime, traffic, errors, product usage and logs) into a codebase. Reads the repository, finds each app and its stack, creates the product and its sources through the Octadash MCP server, installs the browser script, the error SDK, events and OpenTelemetry logs per app, migrates from PostHog, Sentry or Plausible, and checks the first data arrived. Use when the user asks to add, install, set up or configure Octadash, or to move from PostHog, Sentry or Plausible to Octadash.
+description: Put Octadash (self-hosted monitoring for uptime, traffic, errors, product usage and logs) into a codebase. Reads the repository, finds each app and its stack, creates the product, its sources and its uptime monitors through the Octadash MCP server, installs the browser script, the error SDK, events and OpenTelemetry logs per app, migrates from PostHog, Sentry or Plausible, and checks the first data arrived. Use when the user asks to add, install, set up or configure Octadash, or to move from PostHog, Sentry or Plausible to Octadash.
 license: MIT
 metadata:
   homepage: https://octadash.com
@@ -29,7 +29,10 @@ and compose files. For each app, note:
   for how to tell Next.js, Vite/React, plain HTML, WordPress, Express, Fastify,
   NestJS, Hono, workers, Python, .NET, Go, PHP, Ruby, Java and mobile apart;
 - what it already sends: PostHog, Sentry, Plausible, Umami, Google Analytics,
-  OpenTelemetry, a logger (pino, winston, Serilog, structlog).
+  OpenTelemetry, a logger (pino, winston, Serilog, structlog);
+- what Uptime should watch: its public address (from the deploy config, the
+  README or the env examples), a `/health` route if it has one, and each
+  scheduled job (cron, queue worker on a timer, nightly backup).
 
 A Next.js app is one source that covers the page and the server.
 
@@ -42,19 +45,23 @@ Show the user a short table before changing anything:
 | `apps/web` | App | browser + server | nextjs | traffic, errors, usage | PostHog, Sentry |
 | `apps/api` | API | server | node | errors, usage, logs | Sentry, pino |
 
-Source names are short and say what the app is: "Site", "Docs", "App", "API",
-"Worker". Ask for the product name if the repository does not make it clear
+Below it, the monitors: one row per address or job, with its kind (`site` for
+a page, `health` for a `/health` route, `heartbeat` for a scheduled job) and,
+for a heartbeat, when it runs. Source names are short and say what the app is:
+"Site", "Docs", "App", "API", "Worker". Ask for the product name if the repository does not make it clear
 (the name people know, not the repository name). Wait for the user to confirm
 or change the plan.
 
 ## 3. Create the product and the sources
 
 **With the Octadash MCP server** (tools `create_product`, `create_source`,
-`source_setup`, `list_sources`): the server connects with its address alone and
-the user signs in to approve it, choosing the **Setup with AI** preset
-(products and sources on write, the rest on read). The server lists only the
-tools the user approved: if `create_product` or `create_source` is missing, the
-connection lacks write on products or sources; ask the user to disconnect it in
+`source_setup`, `list_sources`, `check_url`, `create_monitor`): the server
+connects with its address alone and the user signs in to approve it, choosing
+the **Setup with AI** preset (products, sources and monitors on write, the rest
+on read). The server lists only the tools the user approved: if
+`create_product`, `create_source` or `create_monitor` is missing, the
+connection lacks write on that item (an app approved before monitors joined
+the preset keeps its old permissions); ask the user to disconnect it in
 Octadash settings > AI apps and connect again with Setup with AI. If no Octadash
 tool shows at all, tell the user to add the server, then run `/mcp`, pick
 octadash and choose Authenticate (Octadash opens in the browser to approve):
@@ -74,6 +81,14 @@ Then:
 3. `source_setup` for each source: it returns the public key, the ingest
    address, the Sentry DSN and the exact install code for each area. Use that
    code as it comes; it is the same code the panel shows.
+4. For each monitor of the plan, `check_url` first (it shows the status, time
+   and certificate the worker will see), then `create_monitor` with the
+   product, kind, address and the source it checks. Running it again returns
+   the monitor already there. A heartbeat takes `daily_at` (`03:00`) or `cron`
+   and returns a `heartbeatUrl`: add a call to it at the end of the job (for
+   example `curl -fsS "$OCTADASH_HEARTBEAT_URL"`), with the address in an
+   environment variable. An address that fails `check_url` is still created
+   when the user says so (a site not deployed yet), and said in the summary.
 
 **Without the MCP server:** ask the user to create the product and each source
 in the panel (product > Product settings > Sources > Add source) and paste each
@@ -140,5 +155,8 @@ area's Set up page, which waits for the first data.
 - Do not remove another tool's code unless the user asks.
 - One app per pull request, with a short description of what was added and
   which environment variables to set.
-- The MCP tools only add products and sources. To rename, rotate a key or
-  delete, send the user to the panel.
+- Change or delete only what the user asked for. Before any `delete_*` tool,
+  say what goes away and wait for a yes: deleting cannot be undone.
+- Never ask the user to paste a secret key (Stripe, an AI provider, a channel
+  token) in the chat. When a tool returns a panel page for it, send the user
+  there and check afterwards that it connected.
