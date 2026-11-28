@@ -1,0 +1,140 @@
+---
+name: octadash-setup
+description: Put Octadash (self-hosted monitoring for uptime, traffic, errors, product usage and logs) into a codebase. Reads the repository, finds each app and its stack, creates the product and its sources through the Octadash MCP server, installs the browser script, the error SDK, events and OpenTelemetry logs per app, migrates from PostHog, Sentry or Plausible, and checks the first data arrived. Use when the user asks to add, install, set up or configure Octadash, or to move from PostHog, Sentry or Plausible to Octadash.
+license: MIT
+metadata:
+  homepage: https://octadash.com
+  docs: https://docs.octadash.com
+---
+
+# Octadash setup
+
+Octadash is one self-hosted panel for every product of a team: uptime, traffic,
+errors, product usage, money, costs and logs. Data arrives through **sources**:
+each app, site or server of a product is one source with its own public key.
+This skill puts Octadash in the current repository, app by app.
+
+Work in this order. Do not skip the plan in step 2.
+
+## 1. Read the repository
+
+Find every deployable app. In a monorepo, look at `apps/*`, `packages/*`,
+`services/*`, workspace files (`pnpm-workspace.yaml`, `turbo.json`, `nx.json`,
+`package.json` workspaces, `*.sln`, `go.work`, `pyproject.toml`), Dockerfiles
+and compose files. For each app, note:
+
+- what it is (marketing site, docs, web app, API, worker, cron job, mobile app);
+- where it runs: **browser** (code that ships to the page) or **server**;
+- its stack, from the files: see [references/platforms.md](references/platforms.md)
+  for how to tell Next.js, Vite/React, plain HTML, WordPress, Express, Fastify,
+  NestJS, Hono, workers, Python, .NET, Go, PHP, Ruby, Java and mobile apart;
+- what it already sends: PostHog, Sentry, Plausible, Umami, Google Analytics,
+  OpenTelemetry, a logger (pino, winston, Serilog, structlog).
+
+A Next.js app is one source that covers the page and the server.
+
+## 2. Propose the plan and wait
+
+Show the user a short table before changing anything:
+
+| App | Source name | Runs | Platform | Areas | Today |
+| --- | ----------- | ---- | -------- | ----- | ----- |
+| `apps/web` | App | browser + server | nextjs | traffic, errors, usage | PostHog, Sentry |
+| `apps/api` | API | server | node | errors, usage, logs | Sentry, pino |
+
+Source names are short and say what the app is: "Site", "Docs", "App", "API",
+"Worker". Ask for the product name if the repository does not make it clear
+(the name people know, not the repository name). Wait for the user to confirm
+or change the plan.
+
+## 3. Create the product and the sources
+
+**With the Octadash MCP server** (tools `create_product`, `create_source`,
+`source_setup`, `list_sources`): the user needs a token made in Octadash
+settings > API tokens with the **Setup with AI** preset (products and sources
+on write, the rest on read). The server lists only the tools the token allows:
+if `create_product` or `create_source` is missing, the token lacks write on
+products or sources. If no Octadash tool shows at all, tell the user to add the
+server and restart the assistant:
+
+```sh
+claude mcp add --transport http octadash https://OCTADASH_PANEL/api/mcp \
+  --header "Authorization: Bearer oct_..."
+```
+
+Then:
+
+1. `create_product` with the product name. It returns the existing product when
+   one has that name, so running the skill again is safe.
+2. `create_source` for each row of the plan, with its name and platform.
+3. `source_setup` for each source: it returns the public key, the ingest
+   address, the Sentry DSN and the exact install code for each area. Use that
+   code as it comes; it is the same code the panel shows.
+
+**Without the MCP server:** ask the user to create the product and each source
+in the panel (product > Product settings > Sources > Add source) and paste each
+source's Set up code here. Never invent keys, DSNs or addresses.
+
+## 4. Install, app by app
+
+One pull request (or one commit, if the user prefers) per app, so each can be
+reviewed and reverted alone. For each app:
+
+- Put the key and the ingest address in environment variables
+  (`OCTADASH_KEY`, `OCTADASH_HOST`, `SENTRY_DSN`), in `.env.example` and in the
+  framework's public-variable convention for browser code
+  (`NEXT_PUBLIC_`, `VITE_`, `PUBLIC_`). Public keys are meant to ship in
+  browser code; still keep them out of source files.
+- **Browser**: the Octadash page script, once, in the root layout or
+  `index.html`. It sends page views, uncaught errors and `track` events by
+  itself. Add `identify(user.id)` where the app knows the signed-in user (on
+  each page load) and `reset()` on logout.
+- **Errors on the server**: the Sentry SDK of that language with the source's
+  DSN (Octadash speaks the Sentry protocol), or `@octadash/node` for Node.js
+  once it is on npm. Keep release and environment set.
+- **Events**: one `track` where each key action happens: `signed_up`,
+  `logged_in`, `checkout_completed`, `subscription_canceled`. Names in
+  `snake_case`. On the server, send them from where the action is confirmed.
+- **Logs**: the OpenTelemetry exporter `source_setup` gives for the stack,
+  pointed at the ingest's `/otlp`, with `service.name` set per app.
+
+Details per stack: [references/platforms.md](references/platforms.md).
+
+## 5. Coming from PostHog, Sentry or Plausible
+
+Follow [references/migrate.md](references/migrate.md). In short:
+
+- **Sentry**: change only the DSN. Keep the SDK, its options and its calls.
+- **PostHog**: the web SDK keeps working with Octadash's host and key; on the
+  server prefer the Octadash events call or OpenTelemetry. Map each `capture`
+  to a `track` with the same name.
+- **Plausible**: swap the script for the Octadash script and each
+  `plausible('Event')` for `octadash.track('event')`.
+
+Run both side by side first: add Octadash next to the old tool instead of
+removing it, and say so in the pull request. List what has no Octadash
+equivalent yet (feature flags, session replay, surveys, heatmaps, A/B tests)
+so the user decides what to keep.
+
+## 6. Check the first data
+
+After the user deploys or runs the app locally (page script counts `localhost`
+only with `data-local`), call `list_sources` for the product: `lastData` shows
+when each source last sent a page view, an event, an error or a log line. Say
+which sources still sent nothing and why that might be (variable not set,
+script blocked, wrong host). Without the MCP server, ask the user to open the
+area's Set up page, which waits for the first data.
+
+## Rules
+
+- **No personal data in events or properties.** Never send names, e-mails,
+  phone numbers, documents, addresses or free text a person typed. Use the
+  app's own user id as `distinct_id`; Octadash keeps only a hash of it.
+  Octadash masks what slips into errors and logs, but do not count on it.
+- Do not change the app's behaviour: Octadash calls never throw and never wait,
+  and must not block a request, a render or a build.
+- Do not remove another tool's code unless the user asks.
+- One app per pull request, with a short description of what was added and
+  which environment variables to set.
+- The MCP tools only add products and sources. To rename, rotate a key or
+  delete, send the user to the panel.

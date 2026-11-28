@@ -1,0 +1,12 @@
+{
+  "name": "octadash",
+  "description": "Set Octadash up in a codebase: sources, install code per app, migration from PostHog, Sentry or Plausible.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Octadash",
+    "url": "https://octadash.com"
+  },
+  "homepage": "https://docs.octadash.com/use/install-with-ai",
+  "repository": "https://github.com/octadash/skills",
+  "license": "MIT"
+}

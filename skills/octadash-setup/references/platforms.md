@@ -1,0 +1,60 @@
+# Platforms
+
+How to recognise each stack, which `platform` to give `create_source`, and what
+to install. Always prefer the exact code `source_setup` returns; this file says
+where it goes and what to watch for.
+
+## Browser
+
+| Signs in the repository | platform | Where the page script goes |
+| --- | --- | --- |
+| `next` in package.json, `app/layout.tsx` or `pages/_app.tsx` | `nextjs` | `app/layout.tsx` with `next/script` (`pages/_document.tsx` on the Pages Router) |
+| `vite`, `react-scripts`, `@remix-run`, `astro`, `@sveltejs/kit`, `nuxt`, Vue or Angular with an `index.html` | `react` | `index.html` `<head>`, or the framework's root layout |
+| Plain `.html` files, Hugo, Jekyll, Eleventy | `html` | every page's `<head>`, or the shared layout |
+| `wp-content`, `functions.php` | `wordpress` | the theme's `functions.php` (`wp_head`) |
+| Only a Google Tag Manager container | `gtm` | a Custom HTML tag on All Pages |
+
+- Read the key and host from public variables: `NEXT_PUBLIC_OCTADASH_KEY`,
+  `VITE_OCTADASH_KEY`, `PUBLIC_OCTADASH_KEY`. The ingest address is not secret.
+- The script reports uncaught errors by itself. For React error boundaries or
+  framework error hooks, the Sentry SDK with the source's DSN gives stack
+  traces with source maps; Next.js uses `@sentry/nextjs` for page and server.
+- `window.octadash.identify(user.id)` on every page load once the user is
+  known; `window.octadash.reset()` on logout. Guard with
+  `window.octadash?.` so a blocked script never breaks the page.
+- Events: `window.octadash.track('signed_up', { plan: 'pro' })` where the
+  action is confirmed (after the API answered), not on the button click.
+- Single-page apps: the script follows client-side navigation; do not send
+  page views by hand.
+
+## Server
+
+| Signs | platform | Errors | Events | Logs |
+| --- | --- | --- | --- | --- |
+| `express`, `fastify`, `@nestjs/core`, `hono`, `koa`, a worker with `bullmq` | `node` | `@sentry/node` with the DSN (or `@octadash/node` once on npm) | POST `/o/v1/events` (or `@octadash/node`) | pino with its OpenTelemetry transport |
+| `pyproject.toml`, `requirements.txt` with Django, FastAPI, Flask, Celery | `python` | `sentry-sdk` | POST `/o/v1/events` | OpenTelemetry logging handler |
+| `*.csproj`, ASP.NET Core | `dotnet` | `Sentry.AspNetCore` | POST `/o/v1/events` | Serilog OpenTelemetry sink |
+| `go.mod` | `go` | `sentry-go` | POST `/o/v1/events` | OpenTelemetry slog bridge |
+| `composer.json` (Laravel, Symfony) | `php` | `sentry/sentry-laravel` or `sentry/sentry` | POST `/o/v1/events` | OTLP via the collector |
+| `Gemfile` (Rails) | `ruby` | `sentry-ruby` / `sentry-rails` | POST `/o/v1/events` | OTLP via the collector |
+| `pom.xml`, `build.gradle` | `java` | `sentry` for Java/Spring | POST `/o/v1/events` | OpenTelemetry Java agent |
+| React Native, Flutter, Swift, Kotlin apps | `mobile` | the platform's Sentry SDK | POST `/o/v1/events` | none |
+
+- A Next.js app is one `nextjs` source for both sides. A separate API or
+  worker is its own source.
+- Server events send `distinct_id` (the app's user id) in each event; there is
+  no identify call on the server.
+- Set `release` (commit or version) and `environment` in the error SDK so
+  Errors can say which deploy an error started in.
+- Logs: set `service.name` per app (`api`, `worker`). Keep the app's logger;
+  add the OpenTelemetry exporter next to its current output.
+- Short scripts and serverless functions: flush before the process ends
+  (`await Sentry.flush(2000)`, `await octadash.shutdown()`).
+
+## Uptime
+
+Uptime needs no code. Suggest monitors to the user (the site's home page and an
+API `/health` that answers without querying the database), and heartbeats for
+cron jobs and backups: the job calls the monitor's address at the end
+(`curl -fsS <heartbeat url>`) and `<heartbeat url>/fail` when it fails. The
+user adds them in the panel under Uptime.
