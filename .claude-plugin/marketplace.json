@@ -9,7 +9,7 @@
     {
       "name": "octadash",
       "source": "./",
-      "description": "Set Octadash up in a codebase: sources, install code per app, migration from PostHog, Sentry or Plausible."
+      "description": "Set Octadash up in a codebase: sources, install code per app, uptime monitors, migration from PostHog, Sentry or Plausible."
     }
   ]
 }
