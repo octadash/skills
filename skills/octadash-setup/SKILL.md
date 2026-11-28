@@ -1,6 +1,6 @@
 ---
 name: octadash-setup
-description: Put Octadash (self-hosted monitoring for uptime, traffic, errors, product usage and logs) into a codebase. Reads the repository, finds each app and its stack, creates the product, its sources and its uptime monitors through the Octadash MCP server, installs the browser script, the error SDK, events and OpenTelemetry logs per app, migrates from PostHog, Sentry or Plausible, and checks the first data arrived. Use when the user asks to add, install, set up or configure Octadash, or to move from PostHog, Sentry or Plausible to Octadash.
+description: Put Octadash (self-hosted monitoring for uptime, traffic, errors, product usage and logs) into a codebase. Reads the repository, finds each app and its stack, creates the product, its sources and its uptime monitors through the Octadash MCP server, installs the browser script, the error SDK, events, OpenTelemetry logs and AI call reports per app, migrates from PostHog, Sentry or Plausible, and checks the first data arrived. Use when the user asks to add, install, set up or configure Octadash, or to move from PostHog, Sentry or Plausible to Octadash.
 license: MIT
 metadata:
   homepage: https://octadash.com
@@ -30,6 +30,11 @@ and compose files. For each app, note:
   NestJS, Hono, workers, Python, .NET, Go, PHP, Ruby, Java and mobile apart;
 - what it already sends: PostHog, Sentry, Plausible, Umami, Google Analytics,
   OpenTelemetry, a logger (pino, winston, Serilog, structlog);
+- whether it calls AI models: `openai`, `@anthropic-ai/sdk`, `ai` (Vercel AI
+  SDK), `@google/genai`, `@openrouter/ai-sdk-provider`, `langchain`,
+  `@posthog/ai`, or in Python `openai`, `anthropic`, `litellm`; and whether it
+  already reports each call (PostHog `$ai_generation`, OpenTelemetry `gen_ai`
+  spans). Through OpenRouter or any other gateway counts the same;
 - what Uptime should watch: its public address (from the deploy config, the
   README or the env examples), a `/health` route if it has one, and each
   scheduled job (cron, queue worker on a timer, nightly backup).
@@ -43,7 +48,7 @@ Show the user a short table before changing anything:
 | App | Source name | Runs | Platform | Areas | Today |
 | --- | ----------- | ---- | -------- | ----- | ----- |
 | `apps/web` | App | browser + server | nextjs | traffic, errors, usage | PostHog, Sentry |
-| `apps/api` | API | server | node | errors, usage, logs | Sentry, pino |
+| `apps/api` | API | server | node | errors, usage, logs, AI calls | Sentry, pino, openai |
 
 Below it, the monitors: one row per address or job, with its kind (`site` for
 a page, `health` for a `/health` route, `heartbeat` for a scheduled job) and,
@@ -118,6 +123,18 @@ reviewed and reverted alone. For each app:
   `snake_case`. On the server, send them from where the action is confirmed.
 - **Logs**: the OpenTelemetry exporter `source_setup` gives for the stack,
   pointed at the ingest's `/otlp`, with `service.name` set per app.
+- **AI calls**, when the app calls a model: report each call to the source, so
+  Costs shows calls, tokens and cost per product and model with no provider
+  key (OpenRouter included). Either OpenTelemetry `gen_ai` spans exported to
+  `/otlp` (Vercel AI SDK: `experimental_telemetry: { isEnabled: true }` on each
+  call plus `registerOTel`), or PostHog `$ai_generation` events (the
+  `@posthog/ai` wrappers, or `capture`/`captureAi` from posthog-node) with the
+  ingest address as `host` and the source key as the API key. Send the cost
+  when the app knows it (`$ai_total_cost_usd`, from OpenRouter's `usage.cost`
+  for example); otherwise Octadash prices the tokens at list price. An app
+  that already sends these to PostHog sends each one to both, one client per
+  host. Connecting the provider's bill in Costs is optional, and the user does
+  it in the panel: never ask for that key.
 
 Details per stack: [references/platforms.md](references/platforms.md).
 
@@ -128,7 +145,9 @@ Follow [references/migrate.md](references/migrate.md). In short:
 - **Sentry**: change only the DSN. Keep the SDK, its options and its calls.
 - **PostHog**: the web SDK keeps working with Octadash's host and key; on the
   server prefer the Octadash events call or OpenTelemetry. Map each `capture`
-  to a `track` with the same name.
+  to a `track` with the same name. `$ai_generation` events (`@posthog/ai`,
+  `captureAi`) arrive as they are: point a second posthog-node client at
+  Octadash and send each one to both.
 - **Plausible**: swap the script for the Octadash script and each
   `plausible('Event')` for `octadash.track('event')`.
 
@@ -141,7 +160,8 @@ so the user decides what to keep.
 
 After the user deploys or runs the app locally (page script counts `localhost`
 only with `data-local`), call `list_sources` for the product: `lastData` shows
-when each source last sent a page view, an event, an error or a log line. Say
+when each source last sent a page view, an event, an error or a log line. For
+AI calls, `ai_usage` for the product shows the calls once the app makes one. Say
 which sources still sent nothing and why that might be (variable not set,
 script blocked, wrong host). Without the MCP server, ask the user to open the
 area's Set up page, which waits for the first data.
