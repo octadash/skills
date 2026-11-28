@@ -77,7 +77,9 @@ Then:
 
 1. `create_product` with the product name. It returns the existing product when
    one has that name, so running the skill again is safe.
-2. `create_source` for each row of the plan, with its name and platform.
+2. `create_source` for each row of the plan, with its name, platform and the
+   areas of the plan (`traffic`, `usage`, `errors`, `logs`). It turns those
+   areas on for the product; running it again with more areas adds them.
 3. `source_setup` for each source: it returns the public key, the ingest
    address, the Sentry DSN and the exact install code for each area. Use that
    code as it comes; it is the same code the panel shows.

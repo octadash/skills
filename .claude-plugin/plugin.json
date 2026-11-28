@@ -1,7 +1,7 @@
 {
   "name": "octadash",
   "description": "Set Octadash up in a codebase: sources, install code per app, uptime monitors, migration from PostHog, Sentry or Plausible.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "author": {
     "name": "Octadash",
     "url": "https://octadash.com"
