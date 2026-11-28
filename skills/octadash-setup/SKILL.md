@@ -1,6 +1,6 @@
 ---
 name: octadash-setup
-description: Put Octadash (self-hosted monitoring for uptime, traffic, errors, product usage and logs) into a codebase. Reads the repository, finds each app and its stack, creates the product, its sources and its uptime monitors through the Octadash MCP server, installs the browser script, the error SDK, events and OpenTelemetry logs per app, migrates from PostHog, Sentry or Plausible, and checks the first data arrived. Use when the user asks to add, install, set up or configure Octadash, or to move from PostHog, Sentry or Plausible to Octadash.
+description: Put Octadash (self-hosted monitoring for uptime, traffic, errors, product usage and logs) into a codebase. Reads the repository, finds each app and its stack, creates the product, its sources and its uptime monitors through the Octadash MCP server, installs the browser script, the error SDK, events, OpenTelemetry logs and AI call reports per app, migrates from PostHog, Sentry or Plausible, and checks the first data arrived. Use when the user asks to add, install, set up or configure Octadash, or to move from PostHog, Sentry or Plausible to Octadash.
 license: MIT
 metadata:
   homepage: https://octadash.com
@@ -30,6 +30,11 @@ and compose files. For each app, note:
   NestJS, Hono, workers, Python, .NET, Go, PHP, Ruby, Java and mobile apart;
 - what it already sends: PostHog, Sentry, Plausible, Umami, Google Analytics,
   OpenTelemetry, a logger (pino, winston, Serilog, structlog);
+- whether it calls AI models: `openai`, `@anthropic-ai/sdk`, `ai` (Vercel AI
+  SDK), `@google/genai`, `@openrouter/ai-sdk-provider`, `langchain`,
+  `@posthog/ai`, or in Python `openai`, `anthropic`, `litellm`; and whether it
+  already reports each call (PostHog `$ai_generation`, OpenTelemetry `gen_ai`
+  spans). Through OpenRouter or any other gateway counts the same;
 - what Uptime should watch: its public address (from the deploy config, the
   README or the env examples), a `/health` route if it has one, and each
   scheduled job (cron, queue worker on a timer, nightly backup).
@@ -42,8 +47,8 @@ Show the user a short table before changing anything:
 
 | App | Source name | Runs | Platform | Areas | Today |
 | --- | ----------- | ---- | -------- | ----- | ----- |
-| `apps/web` | App | browser + server | nextjs | traffic, errors, usage | PostHog, Sentry |
-| `apps/api` | API | server | node | errors, usage, logs | Sentry, pino |
+| `apps/web` | App | browser + server | nextjs | traffic, errors, usage, logs | PostHog, Sentry |
+| `apps/api` | API | server | node | errors, usage, logs, AI calls | Sentry, pino, openai |
 
 Below it, the monitors: one row per address or job, with its kind (`site` for
 a page, `health` for a `/health` route, `heartbeat` for a scheduled job) and,
@@ -55,13 +60,14 @@ or change the plan.
 ## 3. Create the product and the sources
 
 **With the Octadash MCP server** (tools `create_product`, `create_source`,
-`source_setup`, `list_sources`, `check_url`, `create_monitor`): the server
+`source_setup`, `list_sources`, `check_url`, `create_monitor`, `save_funnel`,
+`set_key_event`): the server
 connects with its address alone and the user signs in to approve it, choosing
-the **Setup with AI** preset (products, sources and monitors on write, the rest
-on read). The server lists only the tools the user approved: if
-`create_product`, `create_source` or `create_monitor` is missing, the
-connection lacks write on that item (an app approved before monitors joined
-the preset keeps its old permissions); ask the user to disconnect it in
+the **Setup with AI** preset (products, sources, monitors, funnels and key
+events on write, the rest on read). The server lists only the tools the user approved: if
+`create_product`, `create_source`, `create_monitor`, `save_funnel` or
+`set_key_event` is missing, the connection lacks write on that item (an app
+approved before that item joined the preset keeps its old permissions); ask the user to disconnect it in
 Octadash settings > AI apps and connect again with Setup with AI. If no Octadash
 tool shows at all, tell the user to add the server, then run `/mcp`, pick
 octadash and choose Authenticate (Octadash opens in the browser to approve):
@@ -116,32 +122,61 @@ reviewed and reverted alone. For each app:
 - **Events**: one `track` where each key action happens: `signed_up`,
   `logged_in`, `checkout_completed`, `subscription_canceled`. Names in
   `snake_case`. On the server, send them from where the action is confirmed.
-- **Logs**: the OpenTelemetry exporter `source_setup` gives for the stack,
-  pointed at the ingest's `/otlp`, with `service.name` set per app.
+- **Logs**, for every app with a server side (a Next.js server, an API, a
+  worker): the OpenTelemetry exporter `source_setup` gives for the stack,
+  pointed at the ingest's `/otlp`, with `service.name` set per app. Always,
+  even when the host (Coolify, Vercel, Docker, Kubernetes) already keeps the
+  container's output: that output is not searchable with the rest of the
+  product, raises no alert and is lost on redeploy. A Next.js app registers
+  the exporter in `instrumentation.ts`.
+- **AI calls**, when the app calls a model: report each call to the source, so
+  Costs shows calls, tokens and cost per product and model with no provider
+  key (OpenRouter included). Either OpenTelemetry `gen_ai` spans exported to
+  `/otlp` (Vercel AI SDK: `experimental_telemetry: { isEnabled: true }` on each
+  call plus `registerOTel`), or PostHog `$ai_generation` events (the
+  `@posthog/ai` wrappers, or `capture`/`captureAi` from posthog-node) with the
+  ingest address as `host` and the source key as the API key. Send the cost
+  when the app knows it (`$ai_total_cost_usd`, from OpenRouter's `usage.cost`
+  for example); otherwise Octadash prices the tokens at list price. An app
+  that already sends these to PostHog keeps its code, with the client pointed
+  at Octadash. Connecting the provider's bill in Costs is optional, and the
+  user does it in the panel: never ask for that key.
 
 Details per stack: [references/platforms.md](references/platforms.md).
 
 ## 5. Coming from PostHog, Sentry or Plausible
 
-Follow [references/migrate.md](references/migrate.md). In short:
+Octadash replaces the old tool: the migration ends with it removed. Follow
+[references/migrate.md](references/migrate.md). In short:
 
-- **Sentry**: change only the DSN. Keep the SDK, its options and its calls.
-- **PostHog**: the web SDK keeps working with Octadash's host and key; on the
-  server prefer the Octadash events call or OpenTelemetry. Map each `capture`
-  to a `track` with the same name.
+- **Sentry**: change only the DSN. Keep the SDK, its options and its calls;
+  it now talks to Octadash, so nothing else goes.
+- **PostHog**: move everything it does to Octadash, then remove it. Page views
+  and `capture` become the Octadash script and `track` with the same names;
+  `identify` and `reset` map one to one; server events, AI events
+  (`$ai_generation`), errors and logs go to the source as in step 4. Funnels
+  and key events live in PostHog, not in the code: bring them over with
+  `save_funnel` and `set_key_event`. Then delete the PostHog SDK, its
+  initialisation, its proxy rewrites and its environment variables.
 - **Plausible**: swap the script for the Octadash script and each
-  `plausible('Event')` for `octadash.track('event')`.
+  `plausible('Event')` for `octadash.track('event')`, then remove Plausible.
 
-Run both side by side first: add Octadash next to the old tool instead of
-removing it, and say so in the pull request. List what has no Octadash
-equivalent yet (feature flags, session replay, surveys, heatmaps, A/B tests)
-so the user decides what to keep.
+Running both for a few days is optional, only when the user asks for it, and
+still ends with the old tool removed. What has no Octadash equivalent yet
+(session replay, feature flags, experiments, surveys, heatmaps, autocapture)
+goes with the old SDK: list it in the pull request so the user knows. A
+feature flag the code reads becomes a constant or an environment variable
+with the value it has today, so behaviour does not change.
 
 ## 6. Check the first data
 
 After the user deploys or runs the app locally (page script counts `localhost`
 only with `data-local`), call `list_sources` for the product: `lastData` shows
-when each source last sent a page view, an event, an error or a log line. Say
+when each source last sent a page view, an event, an error or a log line. For
+AI calls, `ai_usage` for the product shows the calls once the app makes one;
+`list_funnels` shows the funnels brought over. After a migration, search the
+repository for the old tool's name (`posthog`, `plausible`) and say what is
+left, if anything. Say
 which sources still sent nothing and why that might be (variable not set,
 script blocked, wrong host). Without the MCP server, ask the user to open the
 area's Set up page, which waits for the first data.
@@ -154,7 +189,8 @@ area's Set up page, which waits for the first data.
   Octadash masks what slips into errors and logs, but do not count on it.
 - Do not change the app's behaviour: Octadash calls never throw and never wait,
   and must not block a request, a render or a build.
-- Do not remove another tool's code unless the user asks.
+- Remove another tool's code only in the migration of step 5, once each of
+  its calls has its Octadash replacement, or when the user asks.
 - One app per pull request, with a short description of what was added and
   which environment variables to set.
 - Change or delete only what the user asked for. Before any `delete_*` tool,
