@@ -1,0 +1,15 @@
+{
+  "name": "octadash",
+  "description": "Skills for Octadash: put it in a codebase and work with it from a coding assistant.",
+  "owner": {
+    "name": "Octadash",
+    "url": "https://octadash.com"
+  },
+  "plugins": [
+    {
+      "name": "octadash",
+      "source": "./",
+      "description": "Set Octadash up in a codebase: sources, install code per app, migration from PostHog, Sentry or Plausible."
+    }
+  ]
+}
