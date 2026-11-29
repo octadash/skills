@@ -1,6 +1,6 @@
 ---
 name: octadash-setup
-description: Put Octadash (self-hosted monitoring for uptime, traffic, errors, product usage and logs) into a codebase. Reads the repository, finds each app and its stack, creates the product, its sources and its uptime monitors through the Octadash MCP server, installs the browser script, the error SDK, events, OpenTelemetry logs and AI call reports per app, migrates from PostHog, Sentry or Plausible, and checks the first data arrived. Use when the user asks to add, install, set up or configure Octadash, or to move from PostHog, Sentry or Plausible to Octadash.
+description: Put Octadash (self-hosted monitoring for uptime, traffic, errors, product usage and logs) into a codebase. Reads the repository, finds each app and its stack, creates the product, its sources and its uptime monitors through the Octadash MCP server, installs the browser script, the error SDK, events, OpenTelemetry logs, AI call and usage cost reports per app, migrates from PostHog, Sentry or Plausible, and checks the first data arrived. Use when the user asks to add, install, set up or configure Octadash, or to move from PostHog, Sentry or Plausible to Octadash.
 license: MIT
 metadata:
   homepage: https://octadash.com
@@ -35,6 +35,12 @@ and compose files. For each app, note:
   `@posthog/ai`, or in Python `openai`, `anthropic`, `litellm`; and whether it
   already reports each call (PostHog `$ai_generation`, OpenTelemetry `gen_ai`
   spans). Through OpenRouter or any other gateway counts the same;
+- whether it pays per use for other APIs (maps, phone minutes, WhatsApp,
+  e-mail, search or scraping APIs): look for a table or a log line that
+  records each use with its cost (`usage_events`, `api_costs`...), and for the
+  client libraries (`@googlemaps/*`, `twilio`, `resend`, `tavily`, `apify`);
+- who its customers are: the account or company id the app bills, and the id
+  the payment gateway knows them by (Stripe `cus_...`, Asaas `cus_...`);
 - what Uptime should watch: its public address (from the deploy config, the
   README or the env examples), a `/health` route if it has one, and each
   scheduled job (cron, queue worker on a timer, nightly backup).
@@ -159,6 +165,27 @@ reviewed and reverted alone. For each app:
   at Octadash. Connecting the provider's bill in Costs is optional, and the
   user does it in the panel: never ask for that key.
 
+- **Usage costs**, when the app pays per use for an API that is not a model:
+  a `$cost` event for each use, where the app already knows the cost (the
+  code that writes the usage table, or right after the call). Properties:
+  `$cost_provider` ("Google Maps"), `$cost_item` (the SKU or API),
+  `$cost_quantity`, `$cost_unit`, `$cost_amount` or `$cost_unit_price`,
+  `$cost_currency` (default USD); anything else is kept as a tag. Node:
+  `octadash.cost({ provider, item, quantity, amount, currency, customer })`
+  from `@octadash/node` 0.2.0 or newer; other stacks: the snippet from
+  `source_setup` or Costs > Set up. Never round the amount. Keep the app's own
+  usage table if it reads it; Octadash takes over the reporting.
+- **Customer**, when the app bills accounts: `$customer` on `$cost` events
+  and AI calls (`octadash.customer` on `gen_ai` spans), with the id the
+  payment gateway knows the customer by, so Costs shows revenue, cost and
+  margin per customer. `$customer_name` can carry a display name (never an
+  e-mail or a document number: those are dropped). When several products
+  share one gateway account, the same `$customer` on their events lets Money
+  split the payments with the "By customer" rule.
+- **Alerts on events** the user named as critical (a failed payment, a tool
+  call that failed, no order in hours): `save_event_alert` with the event, its
+  filters and the limit, for that product.
+
 Details per stack: [references/platforms.md](references/platforms.md).
 
 ## 5. Coming from PostHog, Sentry or Plausible
@@ -191,6 +218,7 @@ After the user deploys or runs the app locally (page script counts `localhost`
 only with `data-local`), call `list_sources` for the product: `lastData` shows
 when each source last sent a page view, an event, an error or a log line. For
 AI calls, `ai_usage` for the product shows the calls once the app makes one;
+for usage costs and customers, `costs` returns `usage` and `customers`;
 `list_funnels` shows the funnels brought over. After a migration, search the
 repository for the old tool's name (`posthog`, `plausible`) and say what is
 left, if anything. Say
