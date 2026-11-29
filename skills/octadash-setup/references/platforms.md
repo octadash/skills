@@ -39,8 +39,20 @@ where it goes and what to watch for.
 | `composer.json` (Laravel, Symfony) | `php` | `sentry/sentry-laravel` or `sentry/sentry` | POST `/o/v1/events` | OTLP via the collector |
 | `Gemfile` (Rails) | `ruby` | `sentry-ruby` / `sentry-rails` | POST `/o/v1/events` | OTLP via the collector |
 | `pom.xml`, `build.gradle` | `java` | `sentry` for Java/Spring | POST `/o/v1/events` | OpenTelemetry Java agent |
-| React Native, Flutter, Swift, Kotlin apps | `mobile` | the platform's Sentry SDK | POST `/o/v1/events` | none |
+| React Native or Expo (`react-native` or `expo` in `package.json`, `app.json`, `metro.config.js`) | `react-native` | `@octadash/react-native` (JavaScript errors); keep `@sentry/react-native` with the DSN only for native crashes | `@octadash/react-native` `track`, `screen` and `identify` | none |
+| Flutter, Swift, Kotlin apps (`pubspec.yaml`, `*.xcodeproj`, `build.gradle` with an Android app) | `mobile` | the platform's Sentry SDK | POST `/o/v1/events` (`$screen` with `$screen_name` for screens, a random 32-hex install id as `$visitor_id`) | none |
 
+- A React Native or Expo app is one `react-native` source: `@octadash/react-native`
+  sends screens (Traffic), events (Product usage) and JavaScript errors with one
+  key. Install it with `npx expo install @octadash/react-native
+  @react-native-async-storage/async-storage expo-application`, create
+  `octadash.ts` with the client `source_setup` gives, and send screens from the
+  navigator: Expo Router `usePathname()` in `app/_layout.tsx`, React Navigation
+  `onReady` and `onStateChange` with `ref.getCurrentRoute()?.name`. `identify`
+  at login, `reset` at logout. Put the key in `EXPO_PUBLIC_OCTADASH_KEY` (it is
+  public, made to ship in the app). Source maps go up with the React Native
+  step below; the SDK reads the bundle's debug ids. Docs:
+  https://docs.octadash.com/send-data/react-native
 - A Next.js app is one `nextjs` source for both sides. A separate API or
   worker is its own source.
 - Server events send `distinct_id` (the app's user id) in each event; there is

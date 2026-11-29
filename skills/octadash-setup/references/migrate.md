@@ -30,6 +30,12 @@ Map every use, then remove PostHog:
   props)` with the same name; `posthog.identify(id)` becomes
   `window.octadash.identify(id)`; `posthog.reset()` becomes
   `window.octadash.reset()`. Page views need no call.
+- **React Native / Expo** (`posthog-react-native`): replace the provider and
+  `usePostHog()` with `@octadash/react-native`. `posthog.capture` becomes
+  `octadash.track(event, { properties })`, `posthog.screen(name)` becomes
+  `octadash.screen(name)`, `identify` and `reset` keep their names. Screen
+  capture by the provider becomes the navigator hook in
+  [platforms.md](platforms.md#server). Remove the package and its provider.
 - **Server events**: the Octadash events POST (`/o/v1/events`) or
   `@octadash/node`, with the same names and `distinct_id`.
 - **AI events** (`$ai_generation`, `$ai_embedding`, from `@posthog/ai` or

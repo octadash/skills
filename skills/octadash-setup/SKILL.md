@@ -24,10 +24,12 @@ Find every deployable app. In a monorepo, look at `apps/*`, `packages/*`,
 and compose files. For each app, note:
 
 - what it is (marketing site, docs, web app, API, worker, cron job, mobile app);
-- where it runs: **browser** (code that ships to the page) or **server**;
+- where it runs: **browser** (code that ships to the page), **server**, or
+  **app** (an iOS or Android app);
 - its stack, from the files: see [references/platforms.md](references/platforms.md)
   for how to tell Next.js, Vite/React, plain HTML, WordPress, Express, Fastify,
-  NestJS, Hono, workers, Python, .NET, Go, PHP, Ruby, Java and mobile apart;
+  NestJS, Hono, workers, Python, .NET, Go, PHP, Ruby, Java, React Native or
+  Expo, and native mobile apart;
 - what it already sends: PostHog, Sentry, Plausible, Umami, Google Analytics,
   OpenTelemetry, a logger (pino, winston, Serilog, structlog);
 - whether it calls AI models: `openai`, `@anthropic-ai/sdk`, `ai` (Vercel AI
@@ -45,7 +47,9 @@ and compose files. For each app, note:
   README or the env examples), a `/health` route if it has one, and each
   scheduled job (cron, queue worker on a timer, nightly backup).
 
-A Next.js app is one source that covers the page and the server.
+A Next.js app is one source that covers the page and the server. A React
+Native or Expo app is one `react-native` source: `@octadash/react-native`
+covers its screens, events and JavaScript errors.
 
 ## 2. Propose the plan and wait
 
@@ -134,6 +138,13 @@ reviewed and reverted alone. For each app:
   `source_setup` again for the tag with it. A domain the app already proxies
   to PostHog (`e.example.com`, `/ingest`) is a good one to repoint at the
   ingest instead of removing.
+- **App** (React Native or Expo): `@octadash/react-native`, once, in an
+  `octadash.ts` the app imports first, with the client `source_setup` gives
+  and `storage: AsyncStorage`. Send each screen from the navigator, `identify`
+  at login and `reset` at logout; it sends uncaught JavaScript errors by itself.
+  Keep `@sentry/react-native` only if the app needs native crash reports, with
+  the source's DSN. Native Swift, Kotlin or Flutter apps: the Sentry SDK with
+  the DSN and events through POST `/o/v1/events`.
 - **Errors on the server**: the Sentry SDK of that language with the source's
   DSN (Octadash speaks the Sentry protocol); for Node.js, `@octadash/node`,
   which also sends the events. Keep release and environment set.
