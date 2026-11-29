@@ -150,6 +150,19 @@ reviewed and reverted alone. For each app:
 - **Events**: one `track` where each key action happens: `signed_up`,
   `logged_in`, `checkout_completed`, `subscription_canceled`. Names in
   `snake_case`. On the server, send them from where the action is confirmed.
+- **Where the action came from (`client`)**: every event carries a `client`
+  property: `web`, `ios`, `android`, `desktop`, `extension`, `mcp` or `api`
+  (any other lower-case value works). The Octadash script, the React Native
+  SDK and `@octadash/node` fill it; a `client` in the properties wins.
+  **Count each action once**: when the API confirms an action that several
+  apps can start (web, phone app, extension, MCP), send the action only from
+  the API, with the `client` of the app that called it (read it from the
+  session type, the token, or a header the apps send, such as
+  `x-client: ios`; add that header when nothing tells them apart). The apps
+  then send only page views or screens, `identify` and errors, never the same
+  action again. A webhook that reports an action (a store's subscription
+  webhook, say) sends the `client` of the app it belongs to. Say in the
+  summary how each app is told apart.
 - **Sign-up event**: Octadash counts these names as sign-ups on its own:
   `signed_up`, `signup`, `sign_up`, `signup.completed`, `user_signed_up`,
   `user_signup`, `account_created`. When the app already sends its sign-up
