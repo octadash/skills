@@ -17,7 +17,9 @@ kind `heartbeat`). Source map uploads stay as they are (`sentry-cli`,
 `@sentry/react-native`'s `sentry.properties`): set `SENTRY_URL` to the ingest,
 `SENTRY_ORG` to `octadash`, `SENTRY_PROJECT` to the product's slug and
 `SENTRY_AUTH_TOKEN` to an Octadash token the user makes in Set up Errors >
-Source maps. Remove any hard-coded `sentry.io` URL. Session replay, profiling and performance traces have no
+Source maps. Remove any hard-coded `sentry.io` URL. A page with both the Sentry SDK and
+the Octadash script reports each uncaught error once: the script steps aside
+while the SDK sends to the same Octadash. Session replay, profiling and performance traces have no
 Octadash screen yet: leave their options as they are, they are kept but not
 shown.
 

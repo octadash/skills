@@ -128,6 +128,12 @@ reviewed and reverted alone. For each app:
   each page load) and `reset()` on logout. Use the tag exactly as
   `source_setup` gives it: its path differs per source, which already keeps
   most ad blockers away.
+  A page that keeps a Sentry SDK (for example `@sentry/nextjs` on a Next.js
+  app) with the source's DSN reports its own uncaught errors: the script sees
+  that SDK sending to this Octadash and stops its own reports, so each error
+  counts once. Do not remove either; `data-errors="off"` on the tag is only
+  needed when the Sentry SDK loads after the first errors could happen, or
+  when the page should report through the SDK alone.
 - **Own address against ad blockers (optional, only offer it)**: the script
   and its data can travel on the product's own domain, so blockers keep
   counting people who use one. Offer it in one line in the summary, with the
