@@ -12,7 +12,12 @@ Octadash speaks the Sentry protocol. Change only the DSN to the source's DSN
 `beforeSend`, tags and user context. The old DSN goes away; running both (a
 second client, or one environment first) is optional and only when the user
 asks. Sentry cron monitors become Uptime heartbeats (`create_monitor` with
-kind `heartbeat`). Session replay, profiling and performance traces have no
+kind `heartbeat`). Source map uploads stay as they are (`sentry-cli`,
+`@sentry/nextjs`, `@sentry/vite-plugin`, `@sentry/webpack-plugin`,
+`@sentry/react-native`'s `sentry.properties`): set `SENTRY_URL` to the ingest,
+`SENTRY_ORG` to `octadash`, `SENTRY_PROJECT` to the product's slug and
+`SENTRY_AUTH_TOKEN` to an Octadash token the user makes in Set up Errors >
+Source maps. Remove any hard-coded `sentry.io` URL. Session replay, profiling and performance traces have no
 Octadash screen yet: leave their options as they are, they are kept but not
 shown.
 

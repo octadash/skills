@@ -137,6 +137,16 @@ reviewed and reverted alone. For each app:
 - **Errors on the server**: the Sentry SDK of that language with the source's
   DSN (Octadash speaks the Sentry protocol); for Node.js, `@octadash/node`,
   which also sends the events. Keep release and environment set.
+- **Source maps**, for every app whose build minifies JavaScript (a browser
+  bundle, Next.js, React Native): the build uploads them with the Sentry tools,
+  pointed at Octadash. `list_source_maps` gives the variables (`SENTRY_URL` is
+  the ingest, `SENTRY_ORG` is `octadash`, `SENTRY_PROJECT` the product's slug);
+  the build step per tool is in
+  [references/platforms.md](references/platforms.md#source-maps). The token
+  (`SENTRY_AUTH_TOKEN`) is one the user creates in Set up Errors > Source maps
+  (`panel_page` with `source_maps` gives the page): never ask for it in the
+  chat, put it in the CI secrets and `.env.example` as a placeholder. Set the same `release` in
+  the SDK and in the upload.
 - **Events**: one `track` where each key action happens: `signed_up`,
   `logged_in`, `checkout_completed`, `subscription_canceled`. Names in
   `snake_case`. On the server, send them from where the action is confirmed.
@@ -194,7 +204,9 @@ Octadash replaces the old tool: the migration ends with it removed. Follow
 [references/migrate.md](references/migrate.md). In short:
 
 - **Sentry**: change only the DSN. Keep the SDK, its options and its calls;
-  it now talks to Octadash, so nothing else goes.
+  it now talks to Octadash, so nothing else goes. A build that uploads source
+  maps to Sentry keeps its plugin or `sentry-cli` and points it at Octadash:
+  `SENTRY_URL` to the ingest, an Octadash token, `SENTRY_ORG=octadash`.
 - **PostHog**: move everything it does to Octadash, then remove it. Page views
   and `capture` become the Octadash script and `track` with the same names;
   `identify` and `reset` map one to one; server events, AI events
