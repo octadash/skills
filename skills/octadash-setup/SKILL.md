@@ -134,6 +134,11 @@ reviewed and reverted alone. For each app:
 - **Events**: one `track` where each key action happens: `signed_up`,
   `logged_in`, `checkout_completed`, `subscription_canceled`. Names in
   `snake_case`. On the server, send them from where the action is confirmed.
+- **Sign-up event**: Octadash counts these names as sign-ups on its own:
+  `signed_up`, `signup`, `sign_up`, `signup.completed`, `user_signed_up`,
+  `user_signup`, `account_created`. When the app already sends its sign-up
+  under another name, keep the app's name (do not rename it) and call
+  `set_signup_event` with that name for the product. Say which one you chose.
 - **Logs**, for every app with a server side (a Next.js server, an API, a
   worker): the OpenTelemetry exporter `source_setup` gives for the stack,
   pointed at the ingest's `/otlp`, with `service.name` set per app. Always,
