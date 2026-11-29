@@ -18,7 +18,8 @@ where it goes and what to watch for.
   `VITE_OCTADASH_KEY`, `PUBLIC_OCTADASH_KEY`. The ingest address is not secret.
 - The script reports uncaught errors by itself. For React error boundaries or
   framework error hooks, the Sentry SDK with the source's DSN gives stack
-  traces with source maps; Next.js uses `@sentry/nextjs` for page and server.
+  traces; Next.js uses `@sentry/nextjs` for page and server. Upload the source
+  maps from the build (see [Source maps](#source-maps)).
 - `window.octadash.identify(user.id)` on every page load once the user is
   known; `window.octadash.reset()` on logout. Guard with
   `window.octadash?.` so a blocked script never breaks the page.
@@ -50,6 +51,30 @@ where it goes and what to watch for.
   add the OpenTelemetry exporter next to its current output.
 - Short scripts and serverless functions: flush before the process ends
   (`await Sentry.flush(2000)`, `await octadash.shutdown()`).
+
+## Source maps
+
+Minified frames turn back into the source when the build uploads its maps with
+the Sentry tools. All of them read the same variables, which
+`list_source_maps` returns: `SENTRY_URL` (the ingest), `SENTRY_ORG=octadash`,
+`SENTRY_PROJECT` (the product's slug) and `SENTRY_AUTH_TOKEN` (an Octadash
+token the user creates in Set up Errors > Source maps; a CI secret, never in
+the repository).
+
+| Signs | Build step |
+| --- | --- |
+| `next` | `withSentryConfig(nextConfig, { sentryUrl, org, project, authToken, telemetry: false })` from `@sentry/nextjs` in `next.config` |
+| `vite` | `sentryVitePlugin({ url, org, project, authToken, telemetry: false })` and `build.sourcemap: 'hidden'` |
+| `webpack` | `sentryWebpackPlugin({ url, ... })` and `devtool: 'hidden-source-map'` |
+| React Native, Expo (Hermes too) | `ios/sentry.properties` and `android/sentry.properties`: `defaults.url`, `defaults.org`, `defaults.project`, `auth.token` |
+| Anything else that builds to `dist/` | `sentry-cli sourcemaps inject ./dist && sentry-cli sourcemaps upload ./dist` after the build |
+
+- `hidden` maps keep them off the public site; Octadash does not need them
+  served.
+- Upload with the same `release` the SDK sends, or rely on `inject`'s debug
+  ids, which need no release.
+- Check: after a deploy, `list_source_maps` shows the upload, and the next
+  error's frames show the source file.
 
 ## Uptime
 
