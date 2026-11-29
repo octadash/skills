@@ -41,6 +41,10 @@ Map every use, then remove PostHog:
   user, or propose the obvious ones from the events (`signed_up` > first key
   action > `checkout_completed`). Create each with `save_funnel` (2 to 8 steps,
   1 to 90 days) and mark the key actions with `set_key_event`.
+- **Sign-up**: keep the name the app gave it in PostHog. If that name is not
+  one Octadash knows (`signed_up`, `signup`, `sign_up`, `signup.completed`,
+  `user_signed_up`, `user_signup`, `account_created`), call
+  `set_signup_event` with it.
 - **Remove**: the PostHog packages, `init` and provider components, the
   `/ingest` or `/relay` rewrites that proxy to PostHog (or offer to repoint
   them, or a subdomain like `e.example.com`, at the Octadash ingest as the
