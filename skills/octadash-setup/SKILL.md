@@ -185,6 +185,19 @@ reviewed and reverted alone. For each app:
   from `@octadash/node` 0.2.0 or newer; other stacks: the snippet from
   `source_setup` or Costs > Set up. Never round the amount. Keep the app's own
   usage table if it reads it; Octadash takes over the reporting.
+- **Prices and free tiers** of those usage costs: Octadash never guesses a
+  price, so set them. When the app sends only the quantity (or the list price
+  of each use), read the provider's current price list on its own pricing
+  page (not from memory) and call `set_usage_price` for each provider and
+  item: `unit_price`, `currency`, the free units (`free_quantity`) and/or
+  free credit (`free_amount`) per period, `reset_day` of the provider's bill,
+  and `products` (the slugs that share the same provider account, or none for
+  every product), with `account` naming that account. Send `$cost` at list
+  price or quantity only, never minus the free tier: Octadash applies it
+  across every product of the account and shows the real cost beside the
+  list cost. Tell the user the page and the date you read the prices from;
+  when the price list is unclear or depends on volume tiers, set what is
+  certain and say what is left. `list_usage_prices` shows what is set.
 - **Customer**, when the app bills accounts: `$customer` on `$cost` events
   and AI calls (`octadash.customer` on `gen_ai` spans), with the id the
   payment gateway knows the customer by, so Costs shows revenue, cost and
@@ -237,7 +250,8 @@ After the user deploys or runs the app locally (page script counts `localhost`
 only with `data-local`), call `list_sources` for the product: `lastData` shows
 when each source last sent a page view, an event, an error or a log line. For
 AI calls, `ai_usage` for the product shows the calls once the app makes one;
-for usage costs and customers, `costs` returns `usage` and `customers`;
+for usage costs and customers, `costs` returns `usage` (list price, cost and
+free tiers) and `customers`;
 `list_funnels` shows the funnels brought over. After a migration, search the
 repository for the old tool's name (`posthog`, `plausible`) and say what is
 left, if anything. Say
