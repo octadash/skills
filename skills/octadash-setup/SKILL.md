@@ -217,6 +217,13 @@ Octadash replaces the old tool: the migration ends with it removed. Follow
 - **Plausible**: swap the script for the Octadash script and each
   `plausible('Event')` for `octadash.track('event')`, then remove Plausible.
 
+Before the old tool goes, call `watcher_status`. When Octadash runs on the
+same server as the product (a self-hosted Octadash next to the apps), the old
+tool was the only thing that would notice that server going down. If the
+watcher is not set or is failing, say so first and give the page from
+`panel_page` with `watcher`; remove the old tool only once it reports `ok`, or
+when the user says to go ahead anyway.
+
 Running both for a few days is optional, only when the user asks for it, and
 still ends with the old tool removed. What has no Octadash equivalent yet
 (session replay, feature flags, experiments, surveys, heatmaps, autocapture)
