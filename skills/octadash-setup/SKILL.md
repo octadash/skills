@@ -194,8 +194,9 @@ reviewed and reverted alone. For each app:
   `$cost_currency` (default USD); anything else is kept as a tag. Node:
   `octadash.cost({ provider, item, quantity, amount, currency, customer })`
   from `@octadash/node` 0.2.0 or newer; other stacks: the snippet from
-  `source_setup` or Costs > Set up. Never round the amount. Keep the app's own
-  usage table if it reads it; Octadash takes over the reporting.
+  `source_setup` or Costs > Add a cost > Costs the app reports. Never round
+  the amount. Keep the app's own usage table if it reads it; Octadash takes
+  over the reporting.
 - **Prices and free tiers** of those usage costs: Octadash never guesses a
   price, so set them. When the app sends only the quantity (or the list price
   of each use), read the provider's current price list on its own pricing
