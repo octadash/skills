@@ -31,7 +31,7 @@ where it goes and what to watch for.
 
 | Signs | platform | Errors | Events | Logs |
 | --- | --- | --- | --- | --- |
-| `express`, `fastify`, `@nestjs/core`, `hono`, `koa`, a worker with `bullmq` | `node` | `@sentry/node` with the DSN (or `@octadash/node` once on npm) | POST `/o/v1/events` (or `@octadash/node`) | pino with its OpenTelemetry transport |
+| `express`, `fastify`, `@nestjs/core`, `hono`, `koa`, a worker with `bullmq` | `node` | `@octadash/node` (or `@sentry/node` with the DSN, if the app already has it) | `@octadash/node` `track` (or POST `/o/v1/events`) | pino with its OpenTelemetry transport |
 | `pyproject.toml`, `requirements.txt` with Django, FastAPI, Flask, Celery | `python` | `sentry-sdk` | POST `/o/v1/events` | OpenTelemetry logging handler |
 | `*.csproj`, ASP.NET Core | `dotnet` | `Sentry.AspNetCore` | POST `/o/v1/events` | Serilog OpenTelemetry sink |
 | `go.mod` | `go` | `sentry-go` | POST `/o/v1/events` | OpenTelemetry slog bridge |

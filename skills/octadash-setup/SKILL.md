@@ -129,8 +129,8 @@ reviewed and reverted alone. For each app:
   to PostHog (`e.example.com`, `/ingest`) is a good one to repoint at the
   ingest instead of removing.
 - **Errors on the server**: the Sentry SDK of that language with the source's
-  DSN (Octadash speaks the Sentry protocol), or `@octadash/node` for Node.js
-  once it is on npm. Keep release and environment set.
+  DSN (Octadash speaks the Sentry protocol); for Node.js, `@octadash/node`,
+  which also sends the events. Keep release and environment set.
 - **Events**: one `track` where each key action happens: `signed_up`,
   `logged_in`, `checkout_completed`, `subscription_canceled`. Names in
   `snake_case`. On the server, send them from where the action is confirmed.
