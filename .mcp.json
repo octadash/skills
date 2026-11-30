@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "octadash": {
-      "type": "http",
-      "url": "${user_config.octadash_mcp_url}"
-    }
-  }
-}

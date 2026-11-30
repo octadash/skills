@@ -79,11 +79,9 @@ events on write, the rest on read). The server lists only the tools the user app
 `set_key_event` is missing, the connection lacks write on that item (an app
 approved before that item joined the preset keeps its old permissions); ask the user to disconnect it in
 Octadash settings > AI apps and connect again with Setup with AI. If no Octadash
-tool shows at all: with the Octadash plugin, the server is already declared
-and asks for the panel's MCP address when the plugin is turned on (set it in
-`/config` if it was skipped); without the plugin, tell the user to add the
-server. Then run `/mcp`, pick the octadash server and choose Authenticate
-(Octadash opens in the browser to approve):
+tool shows at all, tell the user to add the server with their panel's address,
+then run `/mcp`, pick octadash and choose Authenticate (Octadash opens in the
+browser to approve):
 
 ```sh
 claude mcp add --transport http octadash https://OCTADASH_PANEL/api/mcp

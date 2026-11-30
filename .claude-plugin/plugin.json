@@ -1,8 +1,8 @@
 {
   "name": "octadash",
   "displayName": "Octadash",
-  "description": "Set Octadash, the self-hosted panel for uptime, traffic, errors, product usage, money, costs and logs, up in a codebase: sources, install code per app, uptime monitors, AI call reporting, migration from PostHog, Sentry or Plausible. Connects to your own Octadash MCP server.",
-  "version": "0.9.0",
+  "description": "Set Octadash, the self-hosted panel for uptime, traffic, errors, product usage, money, costs and logs, up in a codebase: sources, install code per app, uptime monitors, AI call reporting, migration from PostHog, Sentry or Plausible. Works with your own Octadash MCP server.",
+  "version": "0.9.1",
   "author": {
     "name": "Octadash",
     "url": "https://octadash.com"
@@ -22,13 +22,5 @@
     "opentelemetry",
     "sentry",
     "posthog"
-  ],
-  "userConfig": {
-    "octadash_mcp_url": {
-      "type": "string",
-      "title": "Octadash MCP address",
-      "description": "The MCP address of your Octadash panel: its address followed by /api/mcp, for example https://octadash.example.com/api/mcp. Octadash opens in the browser to approve the connection; no token is needed.",
-      "required": true
-    }
-  }
+  ]
 }
