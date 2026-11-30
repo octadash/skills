@@ -44,8 +44,9 @@ where it goes and what to watch for.
 
 - A React Native or Expo app is one `react-native` source: `@octadash/react-native`
   sends screens (Traffic), events (Product usage) and JavaScript errors with one
-  key. Install it with `npx expo install @octadash/react-native
-  @react-native-async-storage/async-storage expo-application`, create
+  key. Add `@octadash/react-native`,
+  `@react-native-async-storage/async-storage` and `expo-application` with the
+  project's own install command (`expo install` in an Expo app), create
   `octadash.ts` with the client `source_setup` gives, and send screens from the
   navigator: Expo Router `usePathname()` in `app/_layout.tsx`, React Navigation
   `onReady` and `onStateChange` with `ref.getCurrentRoute()?.name`. `identify`
