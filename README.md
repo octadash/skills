@@ -50,8 +50,11 @@ Octadash to the project. Full guide:
   (create the product, sources and monitors, read the install code) and edits
   your code to install it. It asks before installing and never sends personal
   data in events.
-- Nothing goes to the Octadash project. Privacy:
-  [docs.octadash.com/privacy](https://docs.octadash.com/privacy).
+- Nothing goes to the Octadash project.
+
+## Privacy
+
+[docs.octadash.com/privacy](https://docs.octadash.com/privacy)
 
 ## License
 

@@ -10,8 +10,6 @@
   "homepage": "https://docs.octadash.com/use/install-with-ai",
   "repository": "https://github.com/octadash/skills",
   "license": "MIT",
-  "privacyPolicyUrl": "https://docs.octadash.com/privacy",
-  "icon": "./.claude-plugin/icon.png",
   "keywords": [
     "monitoring",
     "uptime",
