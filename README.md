@@ -6,7 +6,7 @@ and logs of every product.
 
 | Skill | What it does |
 | --- | --- |
-| [`octadash-setup`](skills/octadash-setup/SKILL.md) | Reads your codebase, finds each app and its stack, creates the product and its sources through the Octadash MCP server, installs the code per app, migrates from PostHog, Sentry or Plausible, and checks the first data arrived. |
+| [`octadash-setup`](skills/octadash-setup/SKILL.md) | Reads your codebase, finds each app and its stack, creates the product and its sources (through the Octadash tools when available, or your panel), installs the code per app, migrates from PostHog, Sentry or Plausible, and checks the first data arrived. |
 
 ## Install
 
@@ -27,24 +27,18 @@ npx skills add octadash/skills
 In the Claude apps (claude.ai, Desktop, Cowork), install the Octadash plugin
 from the directory.
 
-Then connect your panel's MCP server with its address alone. In Claude Code:
-
-```sh
-claude mcp add --transport http octadash https://YOUR_PANEL/api/mcp
-```
-
-then `/mcp` > octadash > Authenticate. In the Claude apps: Customize >
-Connectors > Add custom connector, with the same address. Approve it in
-Octadash with the **Setup with AI** preset, and ask the assistant to add
-Octadash to the project. Full guide:
+The skill uses the Octadash tools when your assistant already has them, and
+otherwise walks you through your panel: you create the product and its sources
+there and paste each Set up code. Full guide:
 [docs.octadash.com/use/install-with-ai](https://docs.octadash.com/use/install-with-ai).
 
 ## What the plugin runs and sends
 
 The plugin runs no code and declares no server: the skill is text
-instructions. Following them, the assistant sends data to one service outside
-the plugin: **your own Octadash panel**, through the Octadash MCP server you
-connected yourself at its address (`https://YOUR_PANEL/api/mcp`).
+instructions. When your assistant already has the Octadash tools, following
+them sends data to one service outside the plugin: **your own Octadash
+panel**. Without those tools, nothing is sent; you copy the code from the panel
+yourself.
 
 | What is sent | Where it goes | Why |
 | --- | --- | --- |
