@@ -9,6 +9,7 @@
   },
   "homepage": "https://docs.octadash.com/use/install-with-ai",
   "repository": "https://github.com/octadash/skills",
+  "supportUrl": "https://github.com/octadash/skills/issues",
   "license": "MIT",
   "keywords": [
     "monitoring",
