@@ -145,6 +145,15 @@ reviewed and reverted alone. For each app:
   Keep `@sentry/react-native` only if the app needs native crash reports, with
   the source's DSN. Native Swift, Kotlin or Flutter apps: the Sentry SDK with
   the DSN and events through POST `/o/v1/events`.
+- **App in the App Store** (an iOS app, any stack): the store funnel
+  (impressions, product page views, downloads), downloads by country and
+  source, and sessions and crashes by version come from App Store Connect, not
+  from code. Call `app_store`: when no account is connected, the user connects
+  one in the panel (`panel_page` with `app_store_keys`) with the Issuer ID, the
+  Key ID and the `.p8` of a Team key with the Admin role; never ask for the key
+  in the chat. Then `set_store_app_product` gives the app its product (by its
+  name or Apple id from `app_store`). Apple makes the first reports one or two
+  days later; say so in the summary.
 - **Errors on the server**: the Sentry SDK of that language with the source's
   DSN (Octadash speaks the Sentry protocol); for Node.js, `@octadash/node`,
   which also sends the events. Keep release and environment set.
