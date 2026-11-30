@@ -239,6 +239,18 @@ reviewed and reverted alone. For each app:
 - **Alerts on events** the user named as critical (a failed payment, a tool
   call that failed, no order in hours): `save_event_alert` with the event, its
   filters and the limit, for that product.
+- **Expenses no code reports** (a server or domain paid by card, a tool, a
+  purchase in installments, the tax paid): only the user knows them, so ask,
+  and never guess an amount or an owner. `add_expense` with the amount as
+  typed, how it is paid (`once`, `installments` with `first_payment_on` in the
+  month the card pays the first one, or `recurring`) and who pays it: one
+  product, chosen `products` (by `percent`, what is left goes to general;
+  `equal`, `traffic` or `revenue`), `all`, `general` (the organization's) or
+  `ignore`. A tax paid is category `tax`, usually `all` by `revenue`, with
+  `bought_on` in the month it is about. `set_tax_rate` only with the percent
+  the user gives (Paddle and app stores pay the tax: 0 for those products);
+  Octadash never works a rate out. `list_expenses` shows what is registered
+  and `result` the revenue, fees, tax, costs and result per product.
 
 Details per stack: [references/platforms.md](references/platforms.md).
 
