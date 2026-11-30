@@ -237,7 +237,9 @@ reviewed and reverted alone. For each app:
   purchase in installments, the tax paid): only the user knows them, so ask,
   and never guess an amount or an owner. `add_expense` with the amount as
   typed, how it is paid (`once`, `installments` with `first_payment_on` in the
-  month the card pays the first one, or `recurring`) and who pays it: one
+  month the card pays the first one, or `recurring`), `covers_months` when a
+  payment covers several months of use (an annual plan paid at once: 12, so
+  `result`, by month of use by default, counts 1/12 a month) and who pays it: one
   product, chosen `products` (by `percent`, what is left goes to general;
   `equal`, `traffic` or `revenue`), `all`, `general` (the organization's) or
   `ignore`. A tax paid is category `tax`, usually `all` by `revenue`, with
