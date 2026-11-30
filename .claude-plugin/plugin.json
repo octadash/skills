@@ -1,12 +1,34 @@
 {
   "name": "octadash",
-  "description": "Set Octadash up in a codebase: sources, install code per app, uptime monitors, AI call reporting, migration from PostHog, Sentry or Plausible.",
-  "version": "0.8.0",
+  "displayName": "Octadash",
+  "description": "Set Octadash, the self-hosted panel for uptime, traffic, errors, product usage, money, costs and logs, up in a codebase: sources, install code per app, uptime monitors, AI call reporting, migration from PostHog, Sentry or Plausible. Connects to your own Octadash MCP server.",
+  "version": "0.9.0",
   "author": {
     "name": "Octadash",
     "url": "https://octadash.com"
   },
   "homepage": "https://docs.octadash.com/use/install-with-ai",
   "repository": "https://github.com/octadash/skills",
-  "license": "MIT"
+  "license": "MIT",
+  "privacyPolicyUrl": "https://docs.octadash.com/privacy",
+  "icon": "./.claude-plugin/icon.png",
+  "keywords": [
+    "monitoring",
+    "uptime",
+    "analytics",
+    "error-tracking",
+    "logs",
+    "self-hosted",
+    "opentelemetry",
+    "sentry",
+    "posthog"
+  ],
+  "userConfig": {
+    "octadash_mcp_url": {
+      "type": "string",
+      "title": "Octadash MCP address",
+      "description": "The MCP address of your Octadash panel: its address followed by /api/mcp, for example https://octadash.example.com/api/mcp. Octadash opens in the browser to approve the connection; no token is needed.",
+      "required": true
+    }
+  }
 }
