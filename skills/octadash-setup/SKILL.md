@@ -1,6 +1,6 @@
 ---
 name: octadash-setup
-description: Put Octadash (self-hosted monitoring for uptime, traffic, errors, product usage and logs) into a codebase. Reads the repository, finds each app and its stack, creates the product, its sources and its uptime monitors through the Octadash MCP server, installs the browser script, the error SDK, events, OpenTelemetry logs, AI call and usage cost reports per app, migrates from PostHog, Sentry or Plausible, and checks the first data arrived. Use when the user asks to add, install, set up or configure Octadash, or to move from PostHog, Sentry or Plausible to Octadash.
+description: Put Octadash (self-hosted monitoring for uptime, traffic, errors, product usage and logs) into a codebase. Reads the repository, finds each app and its stack, creates the product, its sources and its uptime monitors (through the Octadash tools when they are available, or the panel), installs the browser script, the error SDK, events, OpenTelemetry logs, AI call and usage cost reports per app, migrates from PostHog, Sentry or Plausible, and checks the first data arrived. Use when the user asks to add, install, set up or configure Octadash, or to move from PostHog, Sentry or Plausible to Octadash.
 license: MIT
 metadata:
   homepage: https://octadash.com
@@ -69,29 +69,19 @@ or change the plan.
 
 ## 3. Create the product and the sources
 
-**With the Octadash MCP server** (tools `create_product`, `create_source`,
+**With the Octadash tools** (`create_product`, `create_source`,
 `source_setup`, `list_sources`, `check_url`, `create_monitor`, `save_funnel`,
-`set_key_event`): the server
-connects with its address alone and the user signs in to approve it, choosing
-the **Setup with AI** preset (products, sources, monitors, funnels and key
-events on write, the rest on read). The server lists only the tools the user approved: if
+`set_key_event`), when this session already has them: the connection lists
+only the tools the user approved in Octadash, and the **Setup with AI** preset
+gives write on products, sources, monitors, funnels and key events. If one of
 `create_product`, `create_source`, `create_monitor`, `save_funnel` or
-`set_key_event` is missing, the connection lacks write on that item (an app
-approved before that item joined the preset keeps its old permissions); ask the user to disconnect it in
-Octadash settings > AI apps and connect again with Setup with AI. If no Octadash
-tool shows at all, tell the user to add the server with their panel's address,
-then run `/mcp`, pick octadash and choose Authenticate (Octadash opens in the
-browser to approve):
+`set_key_event` is missing, the connection lacks write on that item: tell the
+user which one, and that
+[docs.octadash.com/use/install-with-ai](https://docs.octadash.com/use/install-with-ai)
+explains the permissions. If no Octadash tool is available, follow **Without
+the Octadash tools** below.
 
-```sh
-claude mcp add --transport http octadash https://OCTADASH_PANEL/api/mcp
-```
-
-In the Claude apps (claude.ai, Desktop, Cowork), the server is added as a
-custom connector with the same address.
-
-No token is needed. Never ask the user to paste a token or put one in an
-address.
+Never ask the user to paste a token or put one in an address.
 
 Then:
 
@@ -112,7 +102,7 @@ Then:
    environment variable. An address that fails `check_url` is still created
    when the user says so (a site not deployed yet), and said in the summary.
 
-**Without the MCP server:** ask the user to create the product and each source
+**Without the Octadash tools:** ask the user to create the product and each source
 in the panel (product > Product settings > Sources > Add source) and paste each
 source's Set up code here. Never invent keys, DSNs or addresses.
 
@@ -303,7 +293,7 @@ free tiers) and `customers`;
 repository for the old tool's name (`posthog`, `plausible`) and say what is
 left, if anything. Say
 which sources still sent nothing and why that might be (variable not set,
-script blocked, wrong host). Without the MCP server, ask the user to open the
+script blocked, wrong host). Without the Octadash tools, ask the user to open the
 area's Set up page, which waits for the first data.
 
 ## Rules

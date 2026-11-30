@@ -1,8 +1,8 @@
 {
   "name": "octadash",
   "displayName": "Octadash",
-  "description": "Set Octadash, the self-hosted panel for uptime, traffic, errors, product usage, money, costs and logs, up in a codebase: sources, install code per app, uptime monitors, AI call reporting, migration from PostHog, Sentry or Plausible. Works with your own Octadash MCP server.",
-  "version": "0.9.1",
+  "description": "Set Octadash, the self-hosted panel for uptime, traffic, errors, product usage, money, costs and logs, up in a codebase: sources, install code per app, uptime monitors, AI call reporting, migration from PostHog, Sentry or Plausible. Uses the Octadash tools when your assistant has them, and your panel otherwise.",
+  "version": "0.9.2",
   "author": {
     "name": "Octadash",
     "url": "https://octadash.com"
