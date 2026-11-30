@@ -94,5 +94,6 @@ the repository).
 Uptime needs no code. Suggest monitors to the user (the site's home page and an
 API `/health` that answers without querying the database), and heartbeats for
 cron jobs and backups: the job calls the monitor's address at the end
-(`curl -fsS <heartbeat url>`) and `<heartbeat url>/fail` when it fails. The
+with a GET request (the job's own HTTP client is enough) and the same address
+with `/fail` added when it fails. The
 user adds them in the panel under Uptime.
