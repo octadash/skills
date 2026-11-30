@@ -41,16 +41,32 @@ Octadash to the project. Full guide:
 
 ## What the plugin runs and sends
 
-- It runs no code and declares no server: the skill is text instructions.
-- Following the skill, the assistant uses the Octadash MCP server you
-  connected yourself, which is your own panel. Octadash asks you to sign in and
-  approve the connection and what it may read, write or delete; no token is
-  stored in the plugin.
-- The assistant reads your repository, calls the Octadash tools you approved
-  (create the product, sources and monitors, read the install code) and edits
-  your code to install it. It asks before installing and never sends personal
-  data in events.
-- Nothing goes to the Octadash project.
+The plugin runs no code and declares no server: the skill is text
+instructions. Following them, the assistant sends data to one service outside
+the plugin: **your own Octadash panel**, through the Octadash MCP server you
+connected yourself at its address (`https://YOUR_PANEL/api/mcp`).
+
+| What is sent | Where it goes | Why |
+| --- | --- | --- |
+| Product name, the names of its apps and their stack (for example "web, Next.js") | Your Octadash panel | Create the product and one source per app |
+| Public addresses of your sites, health endpoints and scheduled jobs | Your Octadash panel | Create the uptime monitors and check each address once |
+| The name of the event that marks a signup, prices you type for usage costs | Your Octadash panel | Settings you ask the assistant to make |
+| Read requests (sources, install code, first data received) | Your Octadash panel | Show the install code and confirm data arrived |
+
+- Octadash asks you to sign in and approve the connection and what it may
+  read, write or delete. No token is stored in the plugin or in your
+  repository; keys stay in your environment variables.
+- Your source code is read by the assistant on your machine and is not sent
+  to Octadash. No personal data of your users is sent; the installed code
+  never puts personal data in events.
+- Nothing goes to the Octadash project, to octadash.com or to any third party.
+  Your panel keeps the data for as long as you set in its settings.
+
+## Support
+
+Open an issue at
+[github.com/octadash/skills/issues](https://github.com/octadash/skills/issues)
+or write to hello@octadash.com.
 
 ## Privacy
 
