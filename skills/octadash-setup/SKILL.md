@@ -221,9 +221,12 @@ reviewed and reverted alone. For each app:
   `@posthog/ai` wrappers, or `capture`/`captureAi` from posthog-node) with the
   ingest address as `host` and the source key as the API key. Send the cost
   when the app knows it (`$ai_total_cost_usd`, from OpenRouter's `usage.cost`
-  for example); otherwise Octadash prices the tokens at list price. An app
-  that already sends these to PostHog keeps its code, with the client pointed
-  at Octadash. Connecting the provider's bill in Costs is optional, and the
+  for example); otherwise Octadash prices the tokens at list price. Send the
+  generation id too: the `id` of the model's response (OpenRouter's `gen-...`)
+  as `$ai_response_id` on PostHog events, or `gen_ai.response.id` on spans.
+  With it, a call that also arrives from OpenRouter Broadcast counts once;
+  without it, the same call counts twice. An app that already sends these to
+  PostHog keeps its code, with the client pointed at Octadash. Connecting the provider's bill in Costs is optional, and the
   user does it in the panel: never ask for that key.
 
 - **Usage costs**, when the app pays per use for an API that is not a model:
