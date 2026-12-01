@@ -195,6 +195,12 @@ reviewed and reverted alone. For each app:
   container's output: that output is not searchable with the rest of the
   product, raises no alert and is lost on redeploy. A Next.js app registers
   the exporter in `instrumentation.ts`.
+  "Service went quiet" watches each `service.name` on its own. When an app
+  logs only when it starts or fails (a web app with no request logs), call
+  `set_service_watch` with `watch: "off"` for that service, so its quiet is
+  not taken for an outage. A worker or queue consumer that must send all the
+  time can use `watch: "fixed"` with the minutes it may stay silent. Others
+  stay `auto`. Say in the summary which services you set.
 - **AI calls**, when the app calls a model: report each call to the source, so
   Costs shows calls, tokens and cost per product and model with no provider
   key (OpenRouter included). Either OpenTelemetry `gen_ai` spans exported to
