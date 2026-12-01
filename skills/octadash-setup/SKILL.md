@@ -154,6 +154,18 @@ reviewed and reverted alone. For each app:
   in the chat. Then `set_store_app_product` gives the app its product (by its
   name or Apple id from `app_store`). Apple makes the first reports one or two
   days later; say so in the summary.
+- **App in Google Play** (an Android app, any stack): the store listing funnel
+  (visitors, acquisitions), installs and uninstalls, crash and ANR rates by
+  version code, ratings and reviews come from Play Console and Android vitals,
+  not from code. Call `google_play`: when no account is connected, the user
+  connects one in the panel (`panel_page` with `google_play_keys`) with the
+  JSON key of a service account made only for Octadash (invited in Play
+  Console with "View app information and download bulk reports", the Google
+  Play Developer Reporting API on in its project) and the `gs://pubsite_prod_`
+  URI of the reports bucket; never ask for the key in the chat. Then
+  `set_play_app_product` gives the app its product (by its package name).
+  Google writes each day 3 to 7 days late, and an app with no users from Play
+  yet (internal testing) waits for its first files; say so in the summary.
 - **Errors on the server**: the Sentry SDK of that language with the source's
   DSN (Octadash speaks the Sentry protocol); for Node.js, `@octadash/node`,
   which also sends the events. Keep release and environment set.
