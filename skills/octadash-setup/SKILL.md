@@ -306,6 +306,13 @@ watcher is not set or is failing, say so first and give the page from
 `panel_page` with `watcher`; remove the old tool only once it reports `ok`, or
 when the user says to go ahead anyway.
 
+When the old tool checked uptime from several regions (Better Stack,
+UptimeRobot, Sentry's uptime), call `uptime_locations` too. With this server
+as the only place, a network problem on its side toward one site reads as
+down. Tell the user, and give the page from `panel_page` with `locations` to
+add another place (a probe on another server, one command); it does not block
+removing the old tool.
+
 Running both for a few days is optional, only when the user asks for it, and
 still ends with the old tool removed. What has no Octadash equivalent yet
 (session replay, feature flags, experiments, surveys, heatmaps, autocapture)
