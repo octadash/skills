@@ -128,6 +128,15 @@ reviewed and reverted alone. For each app:
   counts once. Do not remove either; `data-errors="off"` on the tag is only
   needed when the Sentry SDK loads after the first errors could happen, or
   when the page should report through the SDK alone.
+- **Consent banner**: if the site already has one (a cookie banner or a
+  consent manager such as Cookiebot, OneTrust, Klaro, CookieYes, or a
+  `consent`/`cookie` component of its own), add `data-consent="required"` to
+  the tag and call `window.octadash?.consent(choice)` where the banner reports
+  the visitor's choice and on each load with the saved choice. With
+  `data-visitor="persistent"`, use `data-consent="storage"` instead, so visits
+  still count and only the stored id waits for consent. Without a banner, add
+  nothing: the default script stores nothing in the browser. Guide:
+  https://docs.octadash.com/send-data/traffic#consent
 - **Own address against ad blockers (optional, only offer it)**: the script
   and its data can travel on the product's own domain, so blockers keep
   counting people who use one. Offer it in one line in the summary, with the
@@ -332,7 +341,10 @@ free tiers) and `customers`;
 repository for the old tool's name (`posthog`, `plausible`) and say what is
 left, if anything. Say
 which sources still sent nothing and why that might be (variable not set,
-script blocked, wrong host). Without the Octadash tools, ask the user to open the
+script blocked, wrong host, or a consent banner the visitor has not answered
+when the tag has `data-consent`). A `429` from the ingest means the source hit
+its rate or the organization its monthly quota: `ingest_usage` shows which.
+Without the Octadash tools, ask the user to open the
 area's Set up page, which waits for the first data.
 
 ## Rules
