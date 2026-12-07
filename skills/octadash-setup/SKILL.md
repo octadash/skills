@@ -221,7 +221,10 @@ reviewed and reverted alone. For each app:
   `set_service_watch` with `watch: "off"` for that service, so its quiet is
   not taken for an outage. A worker or queue consumer that must send all the
   time can use `watch: "fixed"` with the minutes it may stay silent. Others
-  stay `auto`. Say in the summary which services you set.
+  stay `auto`, including an API that logs only the requests it gets: auto
+  waits twice the longest gap it had at that time on the last 7 days, so a
+  quiet stretch with no requests is not an outage. Its health check monitor
+  is what says it is down. Say in the summary which services you set.
 - **AI calls**, when the app calls a model: report each call to the source, so
   Costs shows calls, tokens and cost per product and model with no provider
   key (OpenRouter included). Either OpenTelemetry `gen_ai` spans exported to
