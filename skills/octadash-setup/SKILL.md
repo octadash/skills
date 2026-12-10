@@ -274,7 +274,11 @@ reviewed and reverted alone. For each app:
   split the payments with the "By customer" rule.
 - **Alerts on events** the user named as critical (a failed payment, a tool
   call that failed, no order in hours): `save_event_alert` with the event, its
-  filters and the limit, for that product.
+  filters and the limit, for that product. "Key event stopped" watches a key
+  event on its own only at hours it came on at least 6 of the last 7 days; for
+  a key action that happens a few times a week, set a `fewer_than` event alert
+  with the window the user accepts (a day, say) instead of expecting that rule
+  to catch it.
 - **Expenses no code reports** (a server or domain paid by card, a tool, a
   purchase in installments, the tax paid): only the user knows them, so ask,
   and never guess an amount or an owner. `add_expense` with the amount as
