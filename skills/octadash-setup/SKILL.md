@@ -272,7 +272,20 @@ reviewed and reverted alone. For each app:
   `check_url` on the address first and pass the ones it uses as `parts` (for
   example only Chat completions on OpenRouter, only the region the database is
   in), so an outage elsewhere stays quiet. Their outages are signals, not
-  emergencies. Name them, and the parts chosen, in the summary.
+  emergencies. When the user has other products in Octadash that use the
+  same provider, add the monitor once with `used_by` (their slugs) instead of
+  one monitor per product: an outage then opens one signal that names them
+  all.
+- **E-mail the product sends** (Resend, Postmark or Amazon SES in its
+  dependencies or environment): call `email_connections`; without one for that
+  provider, `connect_email` and send the user to the page it returns, where
+  the webhook address and, for Resend, the place to paste the signing secret
+  are (never ask for it in the chat). Octadash only reads delivery, bounces
+  and complaints; it never sends. Ask the code to tag each kind of e-mail
+  (`category` tag on Resend and SES, `Tag` on Postmark), welcome, password
+  and invite first, so the E-mail page can tell when people sign up but
+  cannot get in. After the first events, `set_email_sender` gives a sender
+  with no product its product.
 - **Servers and containers**: one OpenTelemetry Collector per server (the
   `server-stats` service from the docs, Containers and servers) sends CPU and
   memory per container and the server's CPU, memory, disks and network; give
