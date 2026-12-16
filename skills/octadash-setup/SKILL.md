@@ -123,8 +123,11 @@ reviewed and reverted alone. For each app:
   (`NEXT_PUBLIC_`, `VITE_`, `PUBLIC_`). Public keys are meant to ship in
   browser code; still keep them out of source files.
 - **Browser**: the Octadash page script, once, in the root layout or
-  `index.html`. It sends page views, uncaught errors and `track` events by
-  itself. Add `identify(user.id)` where the app knows the signed-in user (on
+  `index.html`. It sends page views, uncaught errors, `track` events, each
+  page's Core Web Vitals (Traffic › Speed) and `console.error` and
+  `console.warn` (Logs, service `browser`, masked) by itself, so do not add a
+  web-vitals library or a console forwarder. `data-console="off"` on the tag
+  stops the console lines, for an app whose console is mostly noise. Add `identify(user.id)` where the app knows the signed-in user (on
   each page load) and `reset()` on logout. Use the tag exactly as
   `source_setup` gives it: its path differs per source, which already keeps
   most ad blockers away.
@@ -181,9 +184,23 @@ reviewed and reverted alone. For each app:
   `set_play_app_product` gives the app its product (by its package name).
   Google writes each day 3 to 7 days late, and an app with no users from Play
   yet (internal testing) waits for its first files; say so in the summary.
+- **Site found on Google** (a public site with a Site monitor): SEO checks
+  the pages by itself once a day; Google's own clicks, impressions, position
+  and top queries come from Search Console, not from code. Call
+  `search_console`: when no account is connected, the user connects one in the
+  panel (`panel_page` with `search_console_keys`) with the JSON key of a
+  service account (the Google Play one works) added as a Restricted user of
+  each site in Search Console, the Google Search Console API on in its
+  project; never ask for the key in the chat. Then `set_search_site_product`
+  gives the site its product (by its Search Console address). Google closes a
+  day two or three days late; say so in the summary.
 - **Errors on the server**: the Sentry SDK of that language with the source's
   DSN (Octadash speaks the Sentry protocol); for Node.js, `@octadash/node`,
-  which also sends the events. Keep release and environment set.
+  which also sends the events. Keep release and environment set: the Errors
+  page lists issues per release and what came back in each one. With
+  `@octadash/node`, pass the steps before a failure as `breadcrumbs` on
+  `captureException` where the code already knows them (a checkout, a job);
+  the browser script and the Sentry SDKs keep breadcrumbs by themselves.
 - **Source maps**, for every app whose build minifies JavaScript (a browser
   bundle, Next.js, React Native): the build uploads them with the Sentry tools,
   pointed at Octadash. `list_source_maps` gives the variables (`SENTRY_URL` is
@@ -237,6 +254,36 @@ reviewed and reverted alone. For each app:
   waits twice the longest gap it had at that time on the last 7 days, so a
   quiet stretch with no requests is not an outage. Its health check monitor
   is what says it is down. Say in the summary which services you set.
+- **Job queues**, when a Node app uses BullMQ: `octadash.watchQueues([...queues])`
+  from `@octadash/node` 0.4.0 or newer, in one process per app (the API or
+  one worker, not every replica), with the app's existing `Queue` objects.
+  It sends `queue.jobs` (per `queue` and `state`) and
+  `queue.oldest_waiting_seconds` as metrics. Then `save_metric_alert` on
+  `queue.oldest_waiting_seconds`, maximum above 300 in 10 minutes, one
+  emergency per `queue`, so a queue that stopped moving is an emergency.
+- **Providers the product depends on** (an AI API, the host, the payment
+  gateway, read from its dependencies and environment variables):
+  `create_monitor` with `kind: "status"` and `provider` (stripe, asaas,
+  mercadopago, pagarme, revenuecat, openai, anthropic, openrouter, vercel,
+  netlify, render, flyio, digitalocean, cloudflare, supabase, upstash, github,
+  clerk, resend, twilio, expo, sentry), or `url` for another Statuspage or
+  incident.io `summary.json` or Datadog `config.json`. When the page has many
+  parts (regions, models, endpoints) and the code uses only some, run
+  `check_url` on the address first and pass the ones it uses as `parts` (for
+  example only Chat completions on OpenRouter, only the region the database is
+  in), so an outage elsewhere stays quiet. Their outages are signals, not
+  emergencies. Name them, and the parts chosen, in the summary.
+- **Servers and containers**: one OpenTelemetry Collector per server (the
+  `server-stats` service from the docs, Containers and servers) sends CPU and
+  memory per container and the server's CPU, memory, disks and network; give
+  the user the Compose to add as a resource. Its disks get the Disk filling up
+  rule. Never ask for the server's access.
+- **Postgres**, when the product has its own: the same collector's Postgres
+  part from the docs (Containers and servers, Databases), with the read-only
+  `octadash_reader` user the docs create (`pg_monitor` and
+  `pg_stat_statements`). The user runs that SQL and puts the password in the
+  collector's environment; never ask for it in the chat. Uptime then shows
+  size, connections and the slowest queries.
 - **AI calls**, when the app calls a model: report each call to the source, so
   Costs shows calls, tokens and cost per product and model with no provider
   key (OpenRouter included). Either OpenTelemetry `gen_ai` spans exported to
@@ -277,10 +324,13 @@ reviewed and reverted alone. For each app:
   list cost. Tell the user the page and the date you read the prices from;
   when the price list is unclear or depends on volume tiers, set what is
   certain and say what is left. `list_usage_prices` shows what is set.
-- **Customer**, when the app bills accounts: `$customer` on `$cost` events
-  and AI calls (`octadash.customer` on `gen_ai` spans), with the id the
-  payment gateway knows the customer by, so Costs shows revenue, cost and
-  margin per customer. `$customer_name` can carry a display name (never an
+- **Customer**, when the app bills accounts: `$customer` on its product
+  events, `$cost` events and AI calls (`octadash.customer` on `gen_ai` spans),
+  and the tag `customer` on errors (`Sentry.setTag('customer', id)`), with the
+  id the payment gateway knows the customer by, so Product usage > Customers
+  shows each customer's events, errors, revenue, cost and margin and the ones
+  gone quiet, and Errors marks the issues that hit paying customers. An app on PostHog groups keeps `$groups` as it is: Octadash reads
+  the customer from it. `$customer_name` can carry a display name (never an
   e-mail or a document number: those are dropped). When several products
   share one gateway account, the same `$customer` on their events lets Money
   split the payments with the "By customer" rule.
@@ -348,6 +398,9 @@ Octadash replaces the old tool: the migration ends with it removed. Follow
   Plausible, offer to bring its history: its export (a zip of CSV files)
   goes to **Set up Traffic** > **Import history**, or to `import_traffic`
   (see [migrate](references/migrate.md#plausible)). Then remove Plausible.
+- **Speed tools** (Vercel Speed Insights, the `web-vitals` package sending to
+  an analytics endpoint): the script measures the same vitals; remove the
+  package and its component or report function.
 
 Before the old tool goes, call `watcher_status`. When Octadash runs on the
 same server as the product (a self-hosted Octadash next to the apps), the old
@@ -376,8 +429,8 @@ After the user deploys or runs the app locally (page script counts `localhost`
 only with `data-local`), call `list_sources` for the product: `lastData` shows
 when each source last sent a page view, an event, an error or a log line. For
 AI calls, `ai_usage` for the product shows the calls once the app makes one;
-for usage costs and customers, `costs` returns `usage` (list price, cost and
-free tiers) and `customers`;
+for usage costs, `costs` returns `usage` (list price, cost and free tiers);
+for customers, `customers` lists each one the app named;
 `list_funnels` shows the funnels brought over. After a migration, search the
 repository for the old tool's name (`posthog`, `plausible`) and say what is
 left, if anything. Say
