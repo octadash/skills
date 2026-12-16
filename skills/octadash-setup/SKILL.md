@@ -312,6 +312,13 @@ reviewed and reverted alone. For each app:
   without it, the same call counts twice. An app that already sends these to
   PostHog keeps its code, with the client pointed at Octadash. Connecting the provider's bill in Costs is optional, and the
   user does it in the panel: never ask for that key.
+  When the code keeps its prompts by name or version (a prompts folder, a
+  constant with a version, a prompt manager), send them as `$ai_prompt_name`
+  and `$ai_prompt_version` (or the same attributes on the span), so Costs
+  compares versions. Where the app already lets people rate an answer
+  (thumbs, stars, an eval run), send `$ai_rating` with the generation id
+  (`$ai_generation_id`) or the trace (`$ai_trace_id`) and the value; never send
+  the person's written feedback.
 
 - **Usage costs**, when the app pays per use for an API that is not a model:
   a `$cost` event for each use, where the app already knows the cost (the
