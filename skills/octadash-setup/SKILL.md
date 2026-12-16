@@ -150,8 +150,7 @@ reviewed and reverted alone. For each app:
 - **App** (React Native or Expo): `@octadash/react-native`, once, in an
   `octadash.ts` the app imports first, with the client `source_setup` gives
   and `storage: AsyncStorage`. Send each screen from the navigator, `identify`
-  at login and `reset` at logout; it sends uncaught JavaScript errors by itself, and Errors shows
-  crash-free sessions per app version from them.
+  at login and `reset` at logout; it sends uncaught JavaScript errors by itself.
   Keep `@sentry/react-native` only if the app needs native crash reports, with
   the source's DSN. Native Swift, Kotlin or Flutter apps: the Sentry SDK with
   the DSN and events through POST `/o/v1/events`.
@@ -226,17 +225,6 @@ reviewed and reverted alone. For each app:
   waits twice the longest gap it had at that time on the last 7 days, so a
   quiet stretch with no requests is not an outage. Its health check monitor
   is what says it is down. Say in the summary which services you set.
-- **Queues**, when a server uses BullMQ: report each queue's `waiting`,
-  `active`, `delayed` and `failed` counts as OpenTelemetry gauges
-  (`queue.waiting` and the others, with `queue.name`), the recipe the docs give
-  under Send data > Logs > Queues, so Metrics shows them and a metric alert
-  can say when a queue piles up or fails.
-- **Vendors** the app depends on: read the dependencies and settings (Stripe,
-  Asaas, Mercado Pago, RevenueCat, OpenAI, Anthropic, OpenRouter, Vercel,
-  Cloudflare, Supabase, Resend, Expo and others) and call `save_vendor` for
-  each with the product, from `list_vendors`' catalog, so an outage on their
-  status page reaches the product as "Vendor down". Pick only the parts the
-  app uses when the page has many. Say which vendors you added.
 - **AI calls**, when the app calls a model: report each call to the source, so
   Costs shows calls, tokens and cost per product and model with no provider
   key (OpenRouter included). Either OpenTelemetry `gen_ai` spans exported to
