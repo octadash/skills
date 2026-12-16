@@ -183,7 +183,11 @@ reviewed and reverted alone. For each app:
   yet (internal testing) waits for its first files; say so in the summary.
 - **Errors on the server**: the Sentry SDK of that language with the source's
   DSN (Octadash speaks the Sentry protocol); for Node.js, `@octadash/node`,
-  which also sends the events. Keep release and environment set.
+  which also sends the events. Keep release and environment set: the Errors
+  page lists issues per release and what came back in each one. With
+  `@octadash/node`, pass the steps before a failure as `breadcrumbs` on
+  `captureException` where the code already knows them (a checkout, a job);
+  the browser script and the Sentry SDKs keep breadcrumbs by themselves.
 - **Source maps**, for every app whose build minifies JavaScript (a browser
   bundle, Next.js, React Native): the build uploads them with the Sentry tools,
   pointed at Octadash. `list_source_maps` gives the variables (`SENTRY_URL` is
@@ -301,10 +305,13 @@ reviewed and reverted alone. For each app:
   list cost. Tell the user the page and the date you read the prices from;
   when the price list is unclear or depends on volume tiers, set what is
   certain and say what is left. `list_usage_prices` shows what is set.
-- **Customer**, when the app bills accounts: `$customer` on `$cost` events
-  and AI calls (`octadash.customer` on `gen_ai` spans), with the id the
-  payment gateway knows the customer by, so Costs shows revenue, cost and
-  margin per customer. `$customer_name` can carry a display name (never an
+- **Customer**, when the app bills accounts: `$customer` on its product
+  events, `$cost` events and AI calls (`octadash.customer` on `gen_ai` spans),
+  and the tag `customer` on errors (`Sentry.setTag('customer', id)`), with the
+  id the payment gateway knows the customer by, so Product usage > Customers
+  shows each customer's events, errors, revenue, cost and margin and the ones
+  gone quiet, and Errors marks the issues that hit paying customers. An app on PostHog groups keeps `$groups` as it is: Octadash reads
+  the customer from it. `$customer_name` can carry a display name (never an
   e-mail or a document number: those are dropped). When several products
   share one gateway account, the same `$customer` on their events lets Money
   split the payments with the "By customer" rule.
@@ -397,8 +404,8 @@ After the user deploys or runs the app locally (page script counts `localhost`
 only with `data-local`), call `list_sources` for the product: `lastData` shows
 when each source last sent a page view, an event, an error or a log line. For
 AI calls, `ai_usage` for the product shows the calls once the app makes one;
-for usage costs and customers, `costs` returns `usage` (list price, cost and
-free tiers) and `customers`;
+for usage costs, `costs` returns `usage` (list price, cost and free tiers);
+for customers, `customers` lists each one the app named;
 `list_funnels` shows the funnels brought over. After a migration, search the
 repository for the old tool's name (`posthog`, `plausible`) and say what is
 left, if anything. Say
