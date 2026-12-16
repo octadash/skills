@@ -394,7 +394,10 @@ Octadash replaces the old tool: the migration ends with it removed. Follow
   unless the user says yes (`set_person_profiles`). Then delete the PostHog SDK, its
   initialisation, its proxy rewrites and its environment variables.
 - **Plausible**: swap the script for the Octadash script and each
-  `plausible('Event')` for `octadash.track('event')`, then remove Plausible.
+  `plausible('Event')` for `octadash.track('event')`. Before removing
+  Plausible, offer to bring its history: its export (a zip of CSV files)
+  goes to **Set up Traffic** > **Import history**, or to `import_traffic`
+  (see [migrate](references/migrate.md#plausible)). Then remove Plausible.
 - **Speed tools** (Vercel Speed Insights, the `web-vitals` package sending to
   an analytics endpoint): the script measures the same vitals; remove the
   package and its component or report function.
