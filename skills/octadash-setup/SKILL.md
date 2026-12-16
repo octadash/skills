@@ -265,10 +265,13 @@ reviewed and reverted alone. For each app:
   list cost. Tell the user the page and the date you read the prices from;
   when the price list is unclear or depends on volume tiers, set what is
   certain and say what is left. `list_usage_prices` shows what is set.
-- **Customer**, when the app bills accounts: `$customer` on `$cost` events
-  and AI calls (`octadash.customer` on `gen_ai` spans), with the id the
-  payment gateway knows the customer by, so Costs shows revenue, cost and
-  margin per customer. `$customer_name` can carry a display name (never an
+- **Customer**, when the app bills accounts: `$customer` on its product
+  events, `$cost` events and AI calls (`octadash.customer` on `gen_ai` spans),
+  and the tag `customer` on errors (`Sentry.setTag('customer', id)`), with the
+  id the payment gateway knows the customer by, so Product usage > Customers
+  shows each customer's events, errors, revenue, cost and margin and the ones
+  gone quiet. An app on PostHog groups keeps `$groups` as it is: Octadash reads
+  the customer from it. `$customer_name` can carry a display name (never an
   e-mail or a document number: those are dropped). When several products
   share one gateway account, the same `$customer` on their events lets Money
   split the payments with the "By customer" rule.
@@ -342,8 +345,8 @@ After the user deploys or runs the app locally (page script counts `localhost`
 only with `data-local`), call `list_sources` for the product: `lastData` shows
 when each source last sent a page view, an event, an error or a log line. For
 AI calls, `ai_usage` for the product shows the calls once the app makes one;
-for usage costs and customers, `costs` returns `usage` (list price, cost and
-free tiers) and `customers`;
+for usage costs, `costs` returns `usage` (list price, cost and free tiers);
+for customers, `customers` lists each one the app named;
 `list_funnels` shows the funnels brought over. After a migration, search the
 repository for the old tool's name (`posthog`, `plausible`) and say what is
 left, if anything. Say
