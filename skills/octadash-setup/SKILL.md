@@ -181,6 +181,16 @@ reviewed and reverted alone. For each app:
   `set_play_app_product` gives the app its product (by its package name).
   Google writes each day 3 to 7 days late, and an app with no users from Play
   yet (internal testing) waits for its first files; say so in the summary.
+- **Site found on Google** (a public site with a Site monitor): SEO checks
+  the pages by itself once a day; Google's own clicks, impressions, position
+  and top queries come from Search Console, not from code. Call
+  `search_console`: when no account is connected, the user connects one in the
+  panel (`panel_page` with `search_console_keys`) with the JSON key of a
+  service account (the Google Play one works) added as a Restricted user of
+  each site in Search Console, the Google Search Console API on in its
+  project; never ask for the key in the chat. Then `set_search_site_product`
+  gives the site its product (by its Search Console address). Google closes a
+  day two or three days late; say so in the summary.
 - **Errors on the server**: the Sentry SDK of that language with the source's
   DSN (Octadash speaks the Sentry protocol); for Node.js, `@octadash/node`,
   which also sends the events. Keep release and environment set: the Errors
