@@ -99,7 +99,10 @@ Then:
    the monitor already there. A heartbeat takes `daily_at` (`03:00`) or `cron`
    and returns a `heartbeatUrl`: add a call to it at the end of the job (for
    example `curl -fsS "$OCTADASH_HEARTBEAT_URL"`), with the address in an
-   environment variable. An address that fails `check_url` is still created
+   environment variable. For a job that runs for minutes or more, also call
+   `$OCTADASH_HEARTBEAT_URL/start` when it begins (Uptime then shows its run
+   time); in a shell script `curl -fsS "$OCTADASH_HEARTBEAT_URL/$?"` sends the
+   exit code (0 is a ping, anything else a failure). An address that fails `check_url` is still created
    when the user says so (a site not deployed yet), and said in the summary.
 
 **Without the Octadash tools:** ask the user to create the product and each source
