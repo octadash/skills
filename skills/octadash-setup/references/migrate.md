@@ -73,12 +73,17 @@ Map every use, then remove PostHog:
   (`set_click_capture`, or Set up Product usage > Clicks). The Octadash script
   captures clicks on its own once it is on; nothing to add to the code.
   Elements marked `ph-no-capture` stay out, as in PostHog.
-- **Surveys**: an NPS (0 to 10), CSAT (1 to 5) or open-text feedback survey
-  becomes `save_survey` with the same question, `active: true` once the user
-  agrees. The Octadash script shows it; a button the app built to open a
-  feedback survey calls `window.octadash.feedback()`. Other question types
-  (multiple choice, several questions) have no equivalent yet: list them in
-  the pull request.
+- **Surveys**: an NPS (0 to 10), CSAT (1 to 5), single choice (2 to 6
+  options, `kind: choice` with `options`) or open-text feedback survey becomes
+  `save_survey` with the same question, `active: true` once the user agrees.
+  A URL condition becomes `page` (a path, `*` for any part); a cohort
+  condition becomes `segment` (create the segment with `save_segment` first).
+  The Octadash script shows it; a button the app built to open a feedback
+  survey calls `window.octadash.feedback()`. In a React Native app, replace
+  PostHog's survey hooks with `octadash.dueSurvey()`, `surveyShown`,
+  `surveySent` and `surveyDismissed` around the app's own survey view. Other
+  types (several questions, multiple answers, a link) have no equivalent yet:
+  list them in the pull request.
 - Drop person properties that are personal data (`email`, `name`, `$set`
   with contact details) from the Octadash calls.
 
