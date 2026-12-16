@@ -212,6 +212,12 @@ reviewed and reverted alone. For each app:
   `user_signup`, `account_created`. When the app already sends its sign-up
   under another name, keep the app's name (do not rename it) and call
   `set_signup_event` with that name for the product. Say which one you chose.
+- **Activation**: when the code shows the moment a new person gets value
+  (the first project created, the first message sent) and the app tracks it,
+  propose it in the plan and call `set_activation` with that event and the
+  days without any event that make someone inactive (twice the usual gap
+  between visits; 14 when unsure). Never invent an event the app does not
+  send.
 - **Logs**, for every app with a server side (a Next.js server, an API, a
   worker): the OpenTelemetry exporter `source_setup` gives for the stack,
   pointed at the ingest's `/otlp`, with `service.name` set per app. Always,
@@ -328,7 +334,11 @@ Octadash replaces the old tool: the migration ends with it removed. Follow
   `identify` and `reset` map one to one; server events, AI events
   (`$ai_generation`), errors and logs go to the source as in step 4. Funnels
   and key events live in PostHog, not in the code: bring them over with
-  `save_funnel` and `set_key_event`. Then delete the PostHog SDK, its
+  `save_funnel` and `set_key_event`; cohorts the user still uses become
+  segments (`save_segment`) when they are "did an event N times in D days",
+  "did not" or a profile property. When the app sends `$set` or
+  `setPersonProperties`, ask whether to keep person profiles: they stay off
+  unless the user says yes (`set_person_profiles`). Then delete the PostHog SDK, its
   initialisation, its proxy rewrites and its environment variables.
 - **Plausible**: swap the script for the Octadash script and each
   `plausible('Event')` for `octadash.track('event')`, then remove Plausible.
