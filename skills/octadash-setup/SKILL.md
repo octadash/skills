@@ -442,9 +442,11 @@ still ends with the old tool removed. What has no Octadash equivalent yet
 old SDK: list it in the pull request so the user knows. Autocapture
 and rage clicks have one: if the product used them, offer click capture
 (`set_click_capture`, off by default), which the Octadash script does on its
-own; read them back with `clicks`. Surveys have one too: an NPS, CSAT or
-feedback survey becomes `save_survey` (shown by the same script; answers keep
-PostHog's event names, so the history still reads), and `surveys` reads them. A
+own; read them back with `clicks`. Surveys have one too: an NPS, CSAT, single
+choice or feedback survey becomes `save_survey` (shown by the same script, with
+its page and segment if it had them; answers keep PostHog's event names, so the
+history still reads), and `surveys` reads them. In a React Native app the SDK
+hands the app the survey due on a screen (`dueSurvey`) and the app draws it. A
 feature flag the code reads becomes a constant or an environment variable
 with the value it has today, so behaviour does not change.
 
