@@ -66,11 +66,17 @@ Map every use, then remove PostHog:
   deploy config, and the privacy-policy line about PostHog if the repository
   has one (tell the user to update the published policy).
 - **No equivalent yet**, removed with the SDK and listed in the pull request:
-  session replay, feature flags, experiments, surveys, heatmap images.
+  session replay, feature flags, experiments, heatmap images.
 - **Autocapture, rage and dead clicks**: offer click capture
   (`set_click_capture`, or Set up Product usage > Clicks). The Octadash script
   captures clicks on its own once it is on; nothing to add to the code.
   Elements marked `ph-no-capture` stay out, as in PostHog.
+- **Surveys**: an NPS (0 to 10), CSAT (1 to 5) or open-text feedback survey
+  becomes `save_survey` with the same question, `active: true` once the user
+  agrees. The Octadash script shows it; a button the app built to open a
+  feedback survey calls `window.octadash.feedback()`. Other question types
+  (multiple choice, several questions) have no equivalent yet: list them in
+  the pull request.
   A flag the code reads becomes a constant or an environment variable with
   today's value; ask the user for the value when the code does not show it.
 - Drop person properties that are personal data (`email`, `name`, `$set`
