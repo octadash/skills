@@ -81,10 +81,17 @@ Map every use, then remove PostHog:
   `snake_case`.
 - Revenue goals: send the amount as a property; Money reads payments from
   Stripe, Asaas or Paddle directly, which is more accurate.
-- History import from Plausible is not built yet: Octadash starts counting
-  from the day the script goes live.
+- Bring the history before removing Plausible: in Plausible, site settings >
+  **Imports & Exports** > **Export data** emails a zip. The user uploads it in
+  Octadash at **Set up Traffic** > **Import history** (`traffic_imports`
+  gives the page), or, when the CSV files are at hand and small, send each
+  file's name and text with `import_traffic`. Days from the product's first
+  Octadash page view on are left out, so importing after both ran in
+  parallel counts nothing twice. The history shows in Traffic while no
+  filter but product is on.
 
 ## Google Analytics, Umami, others
 
 Replace their script with the Octadash page script and map custom events to
-`track` the same way, then remove them. Nothing to import.
+`track` the same way, then remove them. Importing their history is not built
+yet: Octadash starts counting from the day the script goes live.
