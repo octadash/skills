@@ -95,5 +95,7 @@ Uptime needs no code. Suggest monitors to the user (the site's home page and an
 API `/health` that answers without querying the database), and heartbeats for
 cron jobs and backups: the job calls the monitor's address at the end
 with a GET request (the job's own HTTP client is enough) and the same address
-with `/fail` added when it fails. The
+with `/fail` added when it fails. A long job also calls `/start` when it begins,
+so Uptime shows how long it ran; a shell script can send its exit code as
+`<address>/$?` (0 is a ping, anything else a failure). The
 user adds them in the panel under Uptime.

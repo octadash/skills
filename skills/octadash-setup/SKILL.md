@@ -45,7 +45,10 @@ and compose files. For each app, note:
   the payment gateway knows them by (Stripe `cus_...`, Asaas `cus_...`);
 - what Uptime should watch: its public address (from the deploy config, the
   README or the env examples), a `/health` route if it has one, and each
-  scheduled job (cron, queue worker on a timer, nightly backup).
+  scheduled job (cron, queue worker on a timer, nightly backup).;
+- how it deploys: Vercel, a GitHub Actions environment, Coolify, `sentry-cli
+  deploys new` in the build, or another CI (GitLab, Netlify, Railway, Fly.io,
+  a script).
 
 A Next.js app is one source that covers the page and the server. A React
 Native or Expo app is one `react-native` source: `@octadash/react-native`
@@ -99,7 +102,10 @@ Then:
    the monitor already there. A heartbeat takes `daily_at` (`03:00`) or `cron`
    and returns a `heartbeatUrl`: add a call to it at the end of the job (for
    example `curl -fsS "$OCTADASH_HEARTBEAT_URL"`), with the address in an
-   environment variable. An address that fails `check_url` is still created
+   environment variable. For a job that runs for minutes or more, also call
+   `$OCTADASH_HEARTBEAT_URL/start` when it begins (Uptime then shows its run
+   time); in a shell script `curl -fsS "$OCTADASH_HEARTBEAT_URL/$?"` sends the
+   exit code (0 is a ping, anything else a failure). An address that fails `check_url` is still created
    when the user says so (a site not deployed yet), and said in the summary.
 
 **Without the Octadash tools:** ask the user to create the product and each source
@@ -209,6 +215,12 @@ reviewed and reverted alone. For each app:
   `user_signup`, `account_created`. When the app already sends its sign-up
   under another name, keep the app's name (do not rename it) and call
   `set_signup_event` with that name for the product. Say which one you chose.
+- **Activation**: when the code shows the moment a new person gets value
+  (the first project created, the first message sent) and the app tracks it,
+  propose it in the plan and call `set_activation` with that event and the
+  days without any event that make someone inactive (twice the usual gap
+  between visits; 14 when unsure). Never invent an event the app does not
+  send.
 - **Logs**, for every app with a server side (a Next.js server, an API, a
   worker): the OpenTelemetry exporter `source_setup` gives for the stack,
   pointed at the ingest's `/otlp`, with `service.name` set per app. Always,
@@ -310,6 +322,21 @@ reviewed and reverted alone. For each app:
   the user gives (Paddle and app stores pay the tax: 0 for those products);
   Octadash never works a rate out. `list_expenses` shows what is registered
   and `result` the revenue, fees, tax, costs and result per product.
+- **Deploys**, so each production deploy is a mark on the charts and "More
+  errors after a deploy" can fire. Coolify (with its connection) and
+  `sentry-cli deploys new` pointed at Octadash need nothing more. Vercel or
+  GitHub (Actions environments, Netlify and Render report there): call
+  `deploys`; without a connection, `connect_deploys` for that platform and
+  send the user to the page it returns, where the webhook address and the
+  secret are; after the first webhook, `set_deploy_target_product` gives the
+  repository or project its product (Octadash never guesses it). Any other
+  CI: a last step `POST /api/v1/record_deploy` with the product, the run id,
+  the commit and `environment: "production"`, and an `OCTADASH_TOKEN` secret
+  the user creates in the panel (an API token with write on Errors).
+- **Status page**, only when the old tool had a public one (Better Stack,
+  Instatus, Atlassian Statuspage, a `status.` subdomain): `save_status_page`
+  for the product makes a draft with its monitors. Publishing it and pointing
+  the domain are the user's choice; say so in the summary.
 
 Details per stack: [references/platforms.md](references/platforms.md).
 
@@ -327,7 +354,11 @@ Octadash replaces the old tool: the migration ends with it removed. Follow
   `identify` and `reset` map one to one; server events, AI events
   (`$ai_generation`), errors and logs go to the source as in step 4. Funnels
   and key events live in PostHog, not in the code: bring them over with
-  `save_funnel` and `set_key_event`. Then delete the PostHog SDK, its
+  `save_funnel` and `set_key_event`; cohorts the user still uses become
+  segments (`save_segment`) when they are "did an event N times in D days",
+  "did not" or a profile property. When the app sends `$set` or
+  `setPersonProperties`, ask whether to keep person profiles: they stay off
+  unless the user says yes (`set_person_profiles`). Then delete the PostHog SDK, its
   initialisation, its proxy rewrites and its environment variables.
 - **Plausible**: swap the script for the Octadash script and each
   `plausible('Event')` for `octadash.track('event')`, then remove Plausible.
