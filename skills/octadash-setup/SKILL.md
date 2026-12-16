@@ -177,7 +177,11 @@ reviewed and reverted alone. For each app:
   yet (internal testing) waits for its first files; say so in the summary.
 - **Errors on the server**: the Sentry SDK of that language with the source's
   DSN (Octadash speaks the Sentry protocol); for Node.js, `@octadash/node`,
-  which also sends the events. Keep release and environment set.
+  which also sends the events. Keep release and environment set: the Errors
+  page lists issues per release and what came back in each one. With
+  `@octadash/node`, pass the steps before a failure as `breadcrumbs` on
+  `captureException` where the code already knows them (a checkout, a job);
+  the browser script and the Sentry SDKs keep breadcrumbs by themselves.
 - **Source maps**, for every app whose build minifies JavaScript (a browser
   bundle, Next.js, React Native): the build uploads them with the Sentry tools,
   pointed at Octadash. `list_source_maps` gives the variables (`SENTRY_URL` is
@@ -270,7 +274,7 @@ reviewed and reverted alone. For each app:
   and the tag `customer` on errors (`Sentry.setTag('customer', id)`), with the
   id the payment gateway knows the customer by, so Product usage > Customers
   shows each customer's events, errors, revenue, cost and margin and the ones
-  gone quiet. An app on PostHog groups keeps `$groups` as it is: Octadash reads
+  gone quiet, and Errors marks the issues that hit paying customers. An app on PostHog groups keeps `$groups` as it is: Octadash reads
   the customer from it. `$customer_name` can carry a display name (never an
   e-mail or a document number: those are dropped). When several products
   share one gateway account, the same `$customer` on their events lets Money
