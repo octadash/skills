@@ -260,10 +260,16 @@ reviewed and reverted alone. For each app:
   emergency per `queue`, so a queue that stopped moving is an emergency.
 - **Providers the product depends on** (an AI API, the host, the payment
   gateway, read from its dependencies and environment variables):
-  `create_monitor` with `kind: "status"` and `provider` (openai, anthropic,
-  vercel, cloudflare, github, supabase, asaas, revenuecat, stripe), or `url`
-  for another Statuspage `summary.json`. Their outages are signals, not
-  emergencies. Name them in the summary.
+  `create_monitor` with `kind: "status"` and `provider` (stripe, asaas,
+  mercadopago, pagarme, revenuecat, openai, anthropic, openrouter, vercel,
+  netlify, render, flyio, digitalocean, cloudflare, supabase, upstash, github,
+  clerk, resend, twilio, expo, sentry), or `url` for another Statuspage or
+  incident.io `summary.json` or Datadog `config.json`. When the page has many
+  parts (regions, models, endpoints) and the code uses only some, run
+  `check_url` on the address first and pass the ones it uses as `parts` (for
+  example only Chat completions on OpenRouter, only the region the database is
+  in), so an outage elsewhere stays quiet. Their outages are signals, not
+  emergencies. Name them, and the parts chosen, in the summary.
 - **Servers and containers**: one OpenTelemetry Collector per server (the
   `server-stats` service from the docs, Containers and servers) sends CPU and
   memory per container and the server's CPU, memory, disks and network; give
