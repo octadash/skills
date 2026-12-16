@@ -237,6 +237,30 @@ reviewed and reverted alone. For each app:
   waits twice the longest gap it had at that time on the last 7 days, so a
   quiet stretch with no requests is not an outage. Its health check monitor
   is what says it is down. Say in the summary which services you set.
+- **Job queues**, when a Node app uses BullMQ: `octadash.watchQueues([...queues])`
+  from `@octadash/node` 0.4.0 or newer, in one process per app (the API or
+  one worker, not every replica), with the app's existing `Queue` objects.
+  It sends `queue.jobs` (per `queue` and `state`) and
+  `queue.oldest_waiting_seconds` as metrics. Then `save_metric_alert` on
+  `queue.oldest_waiting_seconds`, maximum above 300 in 10 minutes, one
+  emergency per `queue`, so a queue that stopped moving is an emergency.
+- **Providers the product depends on** (an AI API, the host, the payment
+  gateway, read from its dependencies and environment variables):
+  `create_monitor` with `kind: "status"` and `provider` (openai, anthropic,
+  vercel, cloudflare, github, supabase, asaas, revenuecat, stripe), or `url`
+  for another Statuspage `summary.json`. Their outages are signals, not
+  emergencies. Name them in the summary.
+- **Servers and containers**: one OpenTelemetry Collector per server (the
+  `server-stats` service from the docs, Containers and servers) sends CPU and
+  memory per container and the server's CPU, memory, disks and network; give
+  the user the Compose to add as a resource. Its disks get the Disk filling up
+  rule. Never ask for the server's access.
+- **Postgres**, when the product has its own: the same collector's Postgres
+  part from the docs (Containers and servers, Databases), with the read-only
+  `octadash_reader` user the docs create (`pg_monitor` and
+  `pg_stat_statements`). The user runs that SQL and puts the password in the
+  collector's environment; never ask for it in the chat. Uptime then shows
+  size, connections and the slowest queries.
 - **AI calls**, when the app calls a model: report each call to the source, so
   Costs shows calls, tokens and cost per product and model with no provider
   key (OpenRouter included). Either OpenTelemetry `gen_ai` spans exported to
