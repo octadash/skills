@@ -123,8 +123,11 @@ reviewed and reverted alone. For each app:
   (`NEXT_PUBLIC_`, `VITE_`, `PUBLIC_`). Public keys are meant to ship in
   browser code; still keep them out of source files.
 - **Browser**: the Octadash page script, once, in the root layout or
-  `index.html`. It sends page views, uncaught errors and `track` events by
-  itself. Add `identify(user.id)` where the app knows the signed-in user (on
+  `index.html`. It sends page views, uncaught errors, `track` events, each
+  page's Core Web Vitals (Traffic › Speed) and `console.error` and
+  `console.warn` (Logs, service `browser`, masked) by itself, so do not add a
+  web-vitals library or a console forwarder. `data-console="off"` on the tag
+  stops the console lines, for an app whose console is mostly noise. Add `identify(user.id)` where the app knows the signed-in user (on
   each page load) and `reset()` on logout. Use the tag exactly as
   `source_setup` gives it: its path differs per source, which already keeps
   most ad blockers away.
@@ -392,6 +395,9 @@ Octadash replaces the old tool: the migration ends with it removed. Follow
   initialisation, its proxy rewrites and its environment variables.
 - **Plausible**: swap the script for the Octadash script and each
   `plausible('Event')` for `octadash.track('event')`, then remove Plausible.
+- **Speed tools** (Vercel Speed Insights, the `web-vitals` package sending to
+  an analytics endpoint): the script measures the same vitals; remove the
+  package and its component or report function.
 
 Before the old tool goes, call `watcher_status`. When Octadash runs on the
 same server as the product (a self-hosted Octadash next to the apps), the old
