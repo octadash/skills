@@ -45,7 +45,10 @@ and compose files. For each app, note:
   the payment gateway knows them by (Stripe `cus_...`, Asaas `cus_...`);
 - what Uptime should watch: its public address (from the deploy config, the
   README or the env examples), a `/health` route if it has one, and each
-  scheduled job (cron, queue worker on a timer, nightly backup).
+  scheduled job (cron, queue worker on a timer, nightly backup).;
+- how it deploys: Vercel, a GitHub Actions environment, Coolify, `sentry-cli
+  deploys new` in the build, or another CI (GitLab, Netlify, Railway, Fly.io,
+  a script).
 
 A Next.js app is one source that covers the page and the server. A React
 Native or Expo app is one `react-native` source: `@octadash/react-native`
@@ -212,6 +215,12 @@ reviewed and reverted alone. For each app:
   `user_signup`, `account_created`. When the app already sends its sign-up
   under another name, keep the app's name (do not rename it) and call
   `set_signup_event` with that name for the product. Say which one you chose.
+- **Activation**: when the code shows the moment a new person gets value
+  (the first project created, the first message sent) and the app tracks it,
+  propose it in the plan and call `set_activation` with that event and the
+  days without any event that make someone inactive (twice the usual gap
+  between visits; 14 when unsure). Never invent an event the app does not
+  send.
 - **Logs**, for every app with a server side (a Next.js server, an API, a
   worker): the OpenTelemetry exporter `source_setup` gives for the stack,
   pointed at the ingest's `/otlp`, with `service.name` set per app. Always,
@@ -228,6 +237,30 @@ reviewed and reverted alone. For each app:
   waits twice the longest gap it had at that time on the last 7 days, so a
   quiet stretch with no requests is not an outage. Its health check monitor
   is what says it is down. Say in the summary which services you set.
+- **Job queues**, when a Node app uses BullMQ: `octadash.watchQueues([...queues])`
+  from `@octadash/node` 0.4.0 or newer, in one process per app (the API or
+  one worker, not every replica), with the app's existing `Queue` objects.
+  It sends `queue.jobs` (per `queue` and `state`) and
+  `queue.oldest_waiting_seconds` as metrics. Then `save_metric_alert` on
+  `queue.oldest_waiting_seconds`, maximum above 300 in 10 minutes, one
+  emergency per `queue`, so a queue that stopped moving is an emergency.
+- **Providers the product depends on** (an AI API, the host, the payment
+  gateway, read from its dependencies and environment variables):
+  `create_monitor` with `kind: "status"` and `provider` (openai, anthropic,
+  vercel, cloudflare, github, supabase, asaas, revenuecat, stripe), or `url`
+  for another Statuspage `summary.json`. Their outages are signals, not
+  emergencies. Name them in the summary.
+- **Servers and containers**: one OpenTelemetry Collector per server (the
+  `server-stats` service from the docs, Containers and servers) sends CPU and
+  memory per container and the server's CPU, memory, disks and network; give
+  the user the Compose to add as a resource. Its disks get the Disk filling up
+  rule. Never ask for the server's access.
+- **Postgres**, when the product has its own: the same collector's Postgres
+  part from the docs (Containers and servers, Databases), with the read-only
+  `octadash_reader` user the docs create (`pg_monitor` and
+  `pg_stat_statements`). The user runs that SQL and puts the password in the
+  collector's environment; never ask for it in the chat. Uptime then shows
+  size, connections and the slowest queries.
 - **AI calls**, when the app calls a model: report each call to the source, so
   Costs shows calls, tokens and cost per product and model with no provider
   key (OpenRouter included). Either OpenTelemetry `gen_ai` spans exported to
@@ -296,6 +329,21 @@ reviewed and reverted alone. For each app:
   the user gives (Paddle and app stores pay the tax: 0 for those products);
   Octadash never works a rate out. `list_expenses` shows what is registered
   and `result` the revenue, fees, tax, costs and result per product.
+- **Deploys**, so each production deploy is a mark on the charts and "More
+  errors after a deploy" can fire. Coolify (with its connection) and
+  `sentry-cli deploys new` pointed at Octadash need nothing more. Vercel or
+  GitHub (Actions environments, Netlify and Render report there): call
+  `deploys`; without a connection, `connect_deploys` for that platform and
+  send the user to the page it returns, where the webhook address and the
+  secret are; after the first webhook, `set_deploy_target_product` gives the
+  repository or project its product (Octadash never guesses it). Any other
+  CI: a last step `POST /api/v1/record_deploy` with the product, the run id,
+  the commit and `environment: "production"`, and an `OCTADASH_TOKEN` secret
+  the user creates in the panel (an API token with write on Errors).
+- **Status page**, only when the old tool had a public one (Better Stack,
+  Instatus, Atlassian Statuspage, a `status.` subdomain): `save_status_page`
+  for the product makes a draft with its monitors. Publishing it and pointing
+  the domain are the user's choice; say so in the summary.
 
 Details per stack: [references/platforms.md](references/platforms.md).
 
@@ -313,7 +361,11 @@ Octadash replaces the old tool: the migration ends with it removed. Follow
   `identify` and `reset` map one to one; server events, AI events
   (`$ai_generation`), errors and logs go to the source as in step 4. Funnels
   and key events live in PostHog, not in the code: bring them over with
-  `save_funnel` and `set_key_event`. Then delete the PostHog SDK, its
+  `save_funnel` and `set_key_event`; cohorts the user still uses become
+  segments (`save_segment`) when they are "did an event N times in D days",
+  "did not" or a profile property. When the app sends `$set` or
+  `setPersonProperties`, ask whether to keep person profiles: they stay off
+  unless the user says yes (`set_person_profiles`). Then delete the PostHog SDK, its
   initialisation, its proxy rewrites and its environment variables.
 - **Plausible**: swap the script for the Octadash script and each
   `plausible('Event')` for `octadash.track('event')`, then remove Plausible.
