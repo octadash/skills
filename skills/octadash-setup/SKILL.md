@@ -45,7 +45,10 @@ and compose files. For each app, note:
   the payment gateway knows them by (Stripe `cus_...`, Asaas `cus_...`);
 - what Uptime should watch: its public address (from the deploy config, the
   README or the env examples), a `/health` route if it has one, and each
-  scheduled job (cron, queue worker on a timer, nightly backup).
+  scheduled job (cron, queue worker on a timer, nightly backup).;
+- how it deploys: Vercel, a GitHub Actions environment, Coolify, `sentry-cli
+  deploys new` in the build, or another CI (GitLab, Netlify, Railway, Fly.io,
+  a script).
 
 A Next.js app is one source that covers the page and the server. A React
 Native or Expo app is one `react-native` source: `@octadash/react-native`
@@ -293,6 +296,21 @@ reviewed and reverted alone. For each app:
   the user gives (Paddle and app stores pay the tax: 0 for those products);
   Octadash never works a rate out. `list_expenses` shows what is registered
   and `result` the revenue, fees, tax, costs and result per product.
+- **Deploys**, so each production deploy is a mark on the charts and "More
+  errors after a deploy" can fire. Coolify (with its connection) and
+  `sentry-cli deploys new` pointed at Octadash need nothing more. Vercel or
+  GitHub (Actions environments, Netlify and Render report there): call
+  `deploys`; without a connection, `connect_deploys` for that platform and
+  send the user to the page it returns, where the webhook address and the
+  secret are; after the first webhook, `set_deploy_target_product` gives the
+  repository or project its product (Octadash never guesses it). Any other
+  CI: a last step `POST /api/v1/record_deploy` with the product, the run id,
+  the commit and `environment: "production"`, and an `OCTADASH_TOKEN` secret
+  the user creates in the panel (an API token with write on Errors).
+- **Status page**, only when the old tool had a public one (Better Stack,
+  Instatus, Atlassian Statuspage, a `status.` subdomain): `save_status_page`
+  for the product makes a draft with its monitors. Publishing it and pointing
+  the domain are the user's choice; say so in the summary.
 
 Details per stack: [references/platforms.md](references/platforms.md).
 
