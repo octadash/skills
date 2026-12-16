@@ -418,8 +418,11 @@ removing the old tool.
 
 Running both for a few days is optional, only when the user asks for it, and
 still ends with the old tool removed. What has no Octadash equivalent yet
-(session replay, feature flags, experiments, surveys, heatmaps, autocapture)
-goes with the old SDK: list it in the pull request so the user knows. A
+(session replay, feature flags, experiments, surveys, heatmap images) goes
+with the old SDK: list it in the pull request so the user knows. Autocapture
+and rage clicks have one: if the product used them, offer click capture
+(`set_click_capture`, off by default), which the Octadash script does on its
+own; read them back with `clicks`. A
 feature flag the code reads becomes a constant or an environment variable
 with the value it has today, so behaviour does not change.
 

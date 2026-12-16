@@ -66,7 +66,11 @@ Map every use, then remove PostHog:
   deploy config, and the privacy-policy line about PostHog if the repository
   has one (tell the user to update the published policy).
 - **No equivalent yet**, removed with the SDK and listed in the pull request:
-  session replay, feature flags, experiments, surveys, heatmaps, autocapture.
+  session replay, feature flags, experiments, surveys, heatmap images.
+- **Autocapture, rage and dead clicks**: offer click capture
+  (`set_click_capture`, or Set up Product usage > Clicks). The Octadash script
+  captures clicks on its own once it is on; nothing to add to the code.
+  Elements marked `ph-no-capture` stay out, as in PostHog.
   A flag the code reads becomes a constant or an environment variable with
   today's value; ask the user for the value when the code does not show it.
 - Drop person properties that are personal data (`email`, `name`, `$set`
