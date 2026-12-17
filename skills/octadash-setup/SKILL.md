@@ -86,6 +86,17 @@ the Octadash tools** below.
 
 Never ask the user to paste a token or put one in an address.
 
+**When the repository keeps its Octadash setup as code** (an `octadash.yml`,
+`octadash.yaml` or `octadash.json` at its root, see
+[docs.octadash.com/use/config-as-code](https://docs.octadash.com/use/config-as-code)),
+products, monitors and alert rules go in that file, not through
+`create_monitor` or `set_alert_rule`: add them there with the same fields
+(`kind`, `url`, `daily_at`, `slo`...), then show `npx octadash plan` (or the
+tool `plan_config` with the file's content) and apply only when the user says
+so (`npx octadash apply`, or `apply_config`). Sources and keys are not in the
+file: create them with the tools as below. A heartbeat's address comes from
+`uptime_status` after the apply.
+
 Then:
 
 1. `create_product` with the product name. It returns the existing product when
