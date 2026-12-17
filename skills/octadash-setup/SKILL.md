@@ -364,7 +364,19 @@ reviewed and reverted alone. For each app:
   the customer from it. `$customer_name` can carry a display name (never an
   e-mail or a document number: those are dropped). When several products
   share one gateway account, the same `$customer` on their events lets Money
-  split the payments with the "By customer" rule.
+  split the payments with the "By customer" rule. The same id also feeds two
+  signals: "Paid and not seen" (a new customer who paid and the product never
+  named after, so maybe never got in) and "Customers who cost more than they
+  pay"; send it from the first request after payment (the webhook that gives
+  access, the first screen), not only on later events.
+- **Credits**, when the app sells credits or a usage balance (images,
+  minutes, tokens bought in packs): on the event where credits move, the
+  numbers `$credits_used` (spent by that action), `$credits_added` (bought or
+  granted) and `$credits_left` (the balance after it), with `$customer` when
+  the app bills accounts, else the person's distinct_id. Money > Credits then
+  shows credits used and bought, what is left, who ran out or runs out within
+  30 days, and the top users; the MCP tool `credits` reads it. Send what the
+  app's own balance says, never a balance worked out by hand.
 - **Alerts on events** the user named as critical (a failed payment, a tool
   call that failed, no order in hours): `save_event_alert` with the event, its
   filters and the limit, for that product. "Key event stopped" watches a key
