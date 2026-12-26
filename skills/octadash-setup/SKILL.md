@@ -182,7 +182,12 @@ reviewed and reverted alone. For each app:
   Key ID and the `.p8` of a Team key with the Admin role; never ask for the key
   in the chat. Then `set_store_app_product` gives the app its product (by its
   name or Apple id from `app_store`). Apple makes the first reports one or two
-  days later; say so in the summary.
+  days later; say so in the summary. If the app is paid or sells in-app
+  purchases, ask for the vendor number (App Store Connect, Payments and
+  Financial Reports, top left; not a secret, one per legal entity that sells)
+  and set it with `set_store_vendor_numbers`: its sales go to Money and Result,
+  Apple Watch purchases included. In-app purchases that a RevenueCat account
+  already brings stay with RevenueCat, so nothing counts twice.
 - **App in Google Play** (an Android app, any stack): the store listing funnel
   (visitors, acquisitions), installs and uninstalls, crash and ANR rates by
   version code, ratings and reviews come from Play Console and Android vitals,
