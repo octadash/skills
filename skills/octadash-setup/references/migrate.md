@@ -95,7 +95,7 @@ Map every use, then remove PostHog:
   `window.octadash.track('signed_up', { plan: 'pro' })`. Event names in
   `snake_case`.
 - Revenue goals: send the amount as a property; Money reads payments from
-  Stripe, Asaas or Paddle directly, which is more accurate.
+  Stripe, Asaas, AbacatePay or Paddle directly, which is more accurate.
 - Bring the history before removing Plausible: in Plausible, site settings >
   **Imports & Exports** > **Export data** emails a zip. The user uploads it in
   Octadash at **Set up Traffic** > **Import history** (`traffic_imports`

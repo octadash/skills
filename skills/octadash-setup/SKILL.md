@@ -42,7 +42,7 @@ and compose files. For each app, note:
   records each use with its cost (`usage_events`, `api_costs`...), and for the
   client libraries (`@googlemaps/*`, `twilio`, `resend`, `tavily`, `apify`);
 - who its customers are: the account or company id the app bills, and the id
-  the payment gateway knows them by (Stripe `cus_...`, Asaas `cus_...`);
+  the payment gateway knows them by (Stripe `cus_...`, Asaas `cus_...`, AbacatePay `cust_...`);
 - what Uptime should watch: its public address (from the deploy config, the
   README or the env examples), a `/health` route if it has one, and each
   scheduled job (cron, queue worker on a timer, nightly backup).;
